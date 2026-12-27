@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Imperio dos Pasteis | Ipora-GO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
+  <style>
+    :root{--preto:#0b0908;--vinho:#6e0f14;--ouro:#f5b800;--creme:#f8f5f0}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;color:var(--creme);background:radial-gradient(circle at 50% 0,#241911,#0b0908 900px);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;padding-bottom:100px}
+    header{text-align:center;padding:44px 16px 32px;background:radial-gradient(circle at 50% 0,#f5b8002e,#9e0b0f14 45%,transparent 70%)}
+    h1,h2{font-family:Cinzel,Georgia,serif;color:var(--ouro)}
+    h1{font-weight:900;font-size:clamp(2rem,8vw,3.7rem);margin:4px 0 8px}
+    h2{scroll-margin-top:78px;border-bottom:1px solid #d4a84355;padding-bottom:8px}
+    nav{position:sticky;top:0;z-index:5;display:flex;gap:8px;overflow-x:auto;padding:10px 10px 14px;background:#0e0b0bf2;justify-content:safe center}
+    nav a{color:var(--creme);text-decoration:none;border:1px solid #ffffff24;border-radius:20px;padding:7px 14px;white-space:nowrap;font-weight:700;background:linear-gradient(#241e1b,#14100e);box-shadow:0 4px 0 #070504}
+    main,footer{max-width:1000px;margin:auto;padding:0 16px}
+    .grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}
+    .card{background:linear-gradient(165deg,#241d19,#100c0a);border:1px solid #f5b8002e;border-radius:22px;overflow:hidden;box-shadow:0 20px 35px #000c;display:flex;flex-direction:column}
+    .foto{height:160px;display:grid;place-items:center;font-size:72px;background:radial-gradient(circle at 50% 35%,#9e0b0f,#4a0406);border-bottom:1px solid #f5b80033}
+    .corpo{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .corpo h3{margin:0}
+    .corpo p{margin:0;font-size:.9rem;opacity:.85}
+    .preco{color:#ffe066;font-weight:800;font-size:1.05rem;margin-top:auto!important;opacity:1!important}
+    button,.btn{background:linear-gradient(#ffe066,#f5b800);color:#1c1200;border:0;border-radius:999px;padding:11px 16px;font:800 1rem "Plus Jakarta Sans",system-ui;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 4px 0 #9e6b00,0 8px 16px #0009}
+    button:active{transform:translateY(3px);box-shadow:0 1px 0 #9e6b00}
+    .sec{background:linear-gradient(#241e1b,#14100e);color:var(--creme);border:1px solid #f5b80066}
+    .aviso{border:1px dashed var(--ouro);border-radius:14px;padding:4px 16px;margin:24px 0}
+    #barra{position:fixed;bottom:12px;left:12px;right:12px;max-width:600px;margin:auto;z-index:6}
+    dialog{background:linear-gradient(#211b18,#120e0c);color:var(--creme);border:1px solid var(--ouro);border-radius:24px;width:min(560px,94vw);max-height:90vh;padding:18px}
+    dialog::backdrop{background:#000c}
+    fieldset{border:1px solid #d4a84344;border-radius:12px;margin:12px 0;padding:10px}
+    legend{color:var(--ouro)}
+    .op{display:inline-flex;gap:6px;align-items:center;margin:3px;padding:7px 11px;border:1px solid #d4a84355;border-radius:20px}
+    .op input{width:auto}
+    .linha{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:8px 0}
+    .item{border-bottom:1px solid #d4a84333;padding:8px 0}
+    .item small{display:block;opacity:.8}
+    label{display:block;margin:6px 0}
+    input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #d4a84366;background:#fffaf0;color:#1a1000;font:16px system-ui}
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-size:42px">👑</div>
+    <h1>Imperio dos Pasteis</h1>
+    <p>Seu pastel favorito esta aqui!<br><small>Ipora - GO</small></p>
+    <button onclick="montarTrad(0)">Montar pedido</button>
+  </header>
+  <nav><a href="#trad">Tradicionais</a><a href="#esp">Especiais</a><a href="#beb">Bebidas</a><a href="#adi">Adicionais</a></nav>
+  <main>
+    <h2 id="trad">Pasteis Tradicionais</h2><div class="grade" id="gTrad"></div>
+    <h2 id="esp">Pasteis Especiais</h2><div class="grade" id="gEsp"></div>
+    <div class="aviso"><p><b>Recheios a vontade no balcao:</b> batata palha, milho, salada e farofa de calabresa ou bacon.</p></div>
+    <h2 id="beb">Bebidas</h2><div class="grade" id="gBeb"></div>
+    <h2 id="adi">Adicionais</h2>
+    <p><b>Salgados:</b> Bacon, Calabresa, Catupiry, Queijo, Gueroba, Pequi, Azeitona, Milho, Cheddar e Presunto.<br>
+    <b>Doces:</b> Banana, Morango e Canela.</p>
+    <p>Nos tradicionais, os 2 primeiros adicionais sao gratis por pastel. A partir do proximo, R$ 1,00 cada.<br>Recheio extra (carne, frango, carne seca, costela): R$ 3,00 cada.</p>
+  </main>
+  <footer>
+    <p>WhatsApp: <a class="btn sec" href="https://wa.me/5564999500208">(64) 99950-0208</a></p>
+    <p>Instagram: <a style="color:var(--ouro)" href="https://instagram.com/imperiodospasteis.ipora">@imperiodospasteis.ipora</a></p>
+  </footer>
+  <button id="barra" onclick="abrirCarrinho()">Carrinho vazio</button>
+  <dialog id="dlg"></dialog>
+
+  <script>
+    const D={
+      entrega:5,
+      trad:["Carne","Frango","Costela","Carne seca","Queijo","Nutella"].map(n=>({n,m:7,i:14})),
+      esp:[
+        {n:"Imperio Tudo",d:"2 massas. Carne, frango, bacon, calabresa, Catupiry, queijo, gueroba, pequi, azeitona, milho, cheddar e presunto.",i:22,m:null,ok:true},
+        {n:"Imperatriz",d:"1 massa. Carne, frango, bacon, calabresa, Catupiry, queijo, gueroba, pequi, azeitona, milho, cheddar e presunto.",i:18,m:null,ok:true},
+        {n:"Vegetariano",d:"Catupiry, queijo, gueroba, pequi, azeitona, milho e cheddar.",i:14,m:null,ok:true},
+        {n:"Pizza",d:"Presunto, queijo, calabresa e oregano.",i:14,m:7,ok:true}
+      ],
+      beb:[
+        ["Coca-Cola 2 L",16],["Coca-Cola 1 L",11],["Coca-Cola lata",7],["Coca-Cola KS",7],
+        ["Refrigerante lata",6],["Refrigerante 2 L",10],["Refrigerante 1 L",8],
+        ["Jarra de suco de laranja 1 L",18],["Copo de suco de laranja 400 ml",8],
+        ["Suco 1 L",4],["Suco 1,5 L",8],["Cerveja lata palito",10],["Cerveja lata",5],
+        ["Heineken long neck",6],["Heineken long neck pequena",10],["Agua com gas",8],["Agua sem gas",5]
+      ].map(([n,p])=>({n,p}))
+    };
+    const SALG=["Bacon","Calabresa","Catupiry","Queijo","Gueroba","Pequi","Azeitona","Milho","Cheddar","Presunto"];
+    const DOCE=["Banana","Morango","Canela"];
+    const RECH=["Carne","Frango","Carne seca","Costela"];
+    let carrinho=[];
+    const $=s=>document.querySelector(s);
+    const R=v=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+    const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    function cards(){
+      $("#gTrad").innerHTML=D.trad.map((p,k)=>card("trad",p,k)).join("");
+      $("#gEsp").innerHTML=D.esp.map((p,k)=>card("esp",p,k)).join("");
+      $("#gBeb").innerHTML=D.beb.map((p,k)=>`<article class="card"><div class="foto">🥤</div><div class="corpo"><h3>${esc(p.n)}</h3><p class="preco">${R(p.p)}</p><button onclick="addBeb(${k})">Adicionar</button></div></article>`).join("");
+    }
+    function card(c,p,k){
+      const preco=c=="trad"?`Metade ${R(p.m)} · Inteiro ${R(p.i)}`:`Inteiro ${R(p.i)}${p.m!=null?` · Metade ${R(p.m)}`:""}`;
+      return `<article class="card"><div class="foto">${c=="esp"?"👑":"🥟"}</div><div class="corpo"><h3>${esc(p.n)}</h3>${p.d?`<p>${esc(p.d)}</p>`:""}<p class="preco">${preco}</p><button onclick="${c=="trad"?`montarTrad(${k})`:`montarEsp(${k})`}">Adicionar</button></div></article>`;
+    }
+    function abrir(h){const d=$("#dlg");d.innerHTML=h;if(!d.open)d.showModal()}
+    function montarTrad(k){
+      abrir(`<form id="f"><h2>Montar pastel</h2>
+        <label>Sabor<select name="sabor">${D.trad.map((p,j)=>`<option value="${j}" ${j==k?"selected":""}>${esc(p.n)}</option>`).join("")}</select></label>
+        <fieldset><legend>Tamanho</legend><label class="op"><input type="radio" name="tam" value="m" checked> Metade · R$ 7,00</label><label class="op"><input type="radio" name="tam" value="i"> Inteiro · R$ 14,00</label></fieldset>
+        <fieldset><legend>Adicionais (2 gratis)</legend>${[...SALG,...DOCE].map(x=>`<label class="op"><input type="checkbox" name="ad" value="${x}"> ${x}</label>`).join("")}</fieldset>
+        <fieldset><legend>Recheio extra (+R$ 3,00)</legend>${RECH.map(x=>`<label class="op"><input type="checkbox" name="re" value="${x}"> ${x}</label>`).join("")}</fieldset>
+        <label>Observacoes<textarea name="obs" maxlength="200"></textarea></label>
+        <div class="linha"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button id="ok">Adicionar</button></div></form>`);
+      const f=$("#f");
+      f.onsubmit=e=>{e.preventDefault();const tam=f.tam.value,p=D.trad[f.sabor.value];const ad=[...f.querySelectorAll("[name=ad]:checked")].map(x=>x.value),re=[...f.querySelectorAll("[name=re]:checked")].map(x=>x.value);const base=tam=="m"?p.m:p.i;const v=base+Math.max(0,ad.length-2)+re.length*3;const det=[];if(ad.length)det.push("Adicionais: "+ad.join(", "));if(re.length)det.push("Recheio extra: "+re.join(", "));if(f.obs.value.trim())det.push("Obs.: "+f.obs.value.trim());carrinho.push({nome:`Pastel ${p.n} (${tam=="m"?"metade":"inteiro"})`,det,v,q:1});$("#dlg").close();barra()};
+    }
+    function montarEsp(k){
+      const p=D.esp[k];
+      abrir(`<form id="f"><h2>${esc(p.n)}</h2><p>${esc(p.d)}</p><fieldset><legend>Tamanho</legend><label class="op"><input type="radio" name="tam" value="i" checked> Inteiro · ${R(p.i)}</label>${p.m!=null?`<label class="op"><input type="radio" name="tam" value="m"> Metade · ${R(p.m)}</label>`:""}</fieldset><label>Observacoes<textarea name="obs" maxlength="200"></textarea></label><div class="linha"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button>Adicionar</button></div></form>`);
+      $("#f").onsubmit=e=>{e.preventDefault();const f=e.target,t=f.tam.value,obs=f.obs.value||"";carrinho.push({nome:`${p.n} (${t=="m"?"metade":"inteiro"})`,det:obs.trim()?["Obs.: "+obs.trim()]:[],v:t=="m"?p.m:p.i,q:1});$("#dlg").close();barra()};
+    }
+    function addBeb(k){const p=D.beb[k],i=carrinho.find(x=>x.nome==p.n);i?i.q++:carrinho.push({nome:p.n,det:[],v:p.p,q:1});barra()}
+    function sub(){return carrinho.reduce((s,i)=>s+i.v*i.q,0)}
+    function barra(){const n=carrinho.reduce((s,i)=>s+i.q,0);$("#barra").textContent=n?`Ver pedido (${n}) · ${R(sub())}`:"Seu pedido esta vazio"}
+    function qtd(k,d){carrinho[k].q+=d;if(carrinho[k].q<1)carrinho.splice(k,1);barra();abrirCarrinho()}
+    function abrirCarrinho(){
+      if(!carrinho.length){abrir('<p>Seu pedido esta vazio.</p><button onclick="dlg.close()">Ver cardapio</button>');return}
+      abrir(`<h2>Seu pedido</h2>${carrinho.map((i,k)=>`<div class="item"><b>${esc(i.nome)}</b>${i.det.map(d=>`<small>${esc(d)}</small>`).join("")}<div class="linha"><span><button class="sec" onclick="qtd(${k},-1)">-</button> ${i.q} <button class="sec" onclick="qtd(${k},1)">+</button></span><b>${R(i.v*i.q)}</b></div></div>`).join("")}<div class="linha">Subtotal <b>${R(sub())}</b></div><div class="linha">Entrega <b>${R(D.entrega)}</b></div><div class="linha"><b>Total</b><b>${R(sub()+D.entrega)}</b></div><form onsubmit="enviar(event)"><label>Seu nome<input name="nome" required></label><label>Endereco (rua, numero, bairro, referencia)<textarea name="end" required></textarea></label><p><small>O pedido e confirmado apenas quando a loja responder.</small></p><div class="linha"><button type="button" class="sec" onclick="dlg.close()">Continuar</button><button>Finalizar pelo WhatsApp</button></div></form>`);
+    }
+    function enviar(e){e.preventDefault();const f=e.target,nome=f.nome.value.trim(),end=f.end.value.trim();if(!nome||!end)return;const texto=["*Pedido - Imperio dos Pasteis*","",...carrinho.flatMap(i=>[`${i.q}x ${i.nome} - ${R(i.v*i.q)}`,...i.det.map(d=>"   "+d)]),"",`Subtotal: ${R(sub())}`,`Entrega: ${R(D.entrega)}`,`*Total: ${R(sub()+D.entrega)}*`,"",`Nome: ${nome}`,`Endereco: ${end}`,"","Aguardo a confirmacao da loja."].join("\n");location.href="https://wa.me/5564999500208?text="+encodeURIComponent(texto)}
+    cards();barra();
+  </script>
+</body>
+</html>
