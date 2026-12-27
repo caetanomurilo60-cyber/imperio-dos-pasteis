@@ -65,10 +65,12 @@ button.grande.verde{background:#16a34a;color:#fff;font-size:1.25rem;padding:18px
 .levar.delivery{background:#0369a1}.tag-saiu{background:#0369a1;color:#fff}.cobrar{font-size:1.15rem;background:#451a03;border:1px solid #f59e0b;border-radius:10px;padding:10px}.cobrar b{font-size:1.3rem}
 .zap{display:inline-block;background:#16a34a;color:#fff;font-weight:900;text-decoration:none;border-radius:10px;padding:10px 14px}
 #nuvem{flex-basis:100%;font-weight:800;font-size:.95rem;padding:6px 10px;border-radius:8px;background:#451a03;color:#fbbf24}#nuvem.ok{background:#14532d;color:#dcfce7}#nuvem.erro{background:#7f1d1d;color:#fff}
+#btLoja{background:#14532d;color:#dcfce7}#btLoja.fora{background:#450a0a;color:#fecaca;border:1px solid #f87171}
+#cl label{display:flex;gap:12px;align-items:center;font-size:1.05rem;padding:8px 0;margin:0;cursor:pointer}#cl label input{width:22px;height:22px;accent-color:#f5b800}#cl .offline{background:#3a2a08;color:#ffd75e;font-weight:800;padding:12px;border-radius:10px}
 </style>
 </head>
 <body>
-<header><h1>👑 Imperatriz · Atendimento</h1><button onclick="ver('novo')" data-v="novo">🛒 Lançar Pedido</button><button onclick="ver('mesas')" data-v="mesas">🪑 Mesas (M / F)</button><button onclick="ver('pedidos')" data-v="pedidos">🥟 Fechar Pastel (Cozinha) <span id="cont"></span></button><button onclick="ver('fritador')" data-v="fritador">🍳 Fritador <span id="fritos"></span></button><button onclick="ver('entregas')" data-v="entregas">🛵 Entregas <span id="nent"></span></button><button onclick="ver('caixa')" data-v="caixa">💰 Caixa &amp; Prontos <span id="prontos"></span></button><button class="sec" onclick="historico()">📊 Histórico &amp; Planilhas</button><button class="sec" onclick="painel()">⚙️ Painel</button><button class="sec" id="btSom" onclick="alternarSom()"></button><span id="nuvem" role="status">⚠️ Só neste aparelho</span><div class="atend">👤 Atendente:<span id="atNome"></span><button type="button" id="trocar" onclick="escolherAtendente('')">Trocar atendente</button><select id="atendente" aria-label="Atendente" onchange="escolherAtendente(this.value)"></select></div></header>
+<header><h1>👑 Imperatriz · Atendimento</h1><button onclick="ver('novo')" data-v="novo">🛒 Lançar Pedido</button><button onclick="ver('mesas')" data-v="mesas">🪑 Mesas (M / F)</button><button onclick="ver('pedidos')" data-v="pedidos">🥟 Fechar Pastel (Cozinha) <span id="cont"></span></button><button onclick="ver('fritador')" data-v="fritador">🍳 Fritador <span id="fritos"></span></button><button onclick="ver('entregas')" data-v="entregas">🛵 Entregas <span id="nent"></span></button><button onclick="ver('caixa')" data-v="caixa">💰 Caixa &amp; Prontos <span id="prontos"></span></button><button class="sec" onclick="historico()">📊 Histórico &amp; Planilhas</button><button class="sec" onclick="painel()">⚙️ Painel</button><button id="btLoja" onclick="controleLoja()"></button><button class="sec" id="btSom" onclick="alternarSom()"></button><span id="nuvem" role="status">⚠️ Só neste aparelho</span><div class="atend">👤 Atendente:<span id="atNome"></span><button type="button" id="trocar" onclick="escolherAtendente('')">Trocar atendente</button><select id="atendente" aria-label="Atendente" onchange="escolherAtendente(this.value)"></select></div></header>
 <div id="tela">
 <main><input id="busca" type="search" placeholder="🔎 Buscar produto..." oninput="catalogo()"><div id="abas"></div><div id="grade"></div></main>
 <aside id="carrinho">
@@ -104,7 +106,7 @@ const T=(n,p,m,c,x={})=>({n,c,p,m,...x});
 const ING='Carne, frango, bacon, calabresa, Catupiry, queijo, gueroba, pequi, azeitona, milho, cheddar e presunto.';
 const PADRAO=[
 ...['Carne','Frango','Costela','Carne seca','Queijo','Nutella'].map(n=>T(n,14,7,'Tradicionais',{mont:true})),
-T('Império Tudo',22,null,'Especiais',{d:'2 massas. '+ING}),T('Imperatriz',18,null,'Especiais',{d:'1 massa. '+ING}),
+T('Tudo 2 Massas',22,null,'Especiais',{d:'2 massas. '+ING}),T('Tudo 1 Massa',18,null,'Especiais',{d:'1 massa. '+ING}),
 T('Vegetariano',14,null,'Especiais',{d:'Catupiry, queijo, gueroba, pequi, azeitona, milho e cheddar.'}),T('Pizza',14,7,'Especiais',{d:'Presunto, queijo, calabresa e orégano.'}),
 ...[['Coca-Cola 2 L',16],['Coca-Cola 1 L',11],['Coca-Cola lata',7],['Coca-Cola KS',7],['Refrigerante lata',6],['Refrigerante 2 L',10],['Refrigerante 1 L',8],['Suco de Laranja - Jarra 1 L',18],['Suco de Laranja - Copo 400 ml',8],['Suco 1 L',4],['Suco 1,5 L',8],['Cerveja lata palito',10],['Cerveja lata',5],['Heineken long neck',6],['Heineken long neck pequena',10],['Água com gás',8],['Água sem gás',5]].map(([n,p])=>T(n,p,null,'Bebidas'))];
 const $=s=>document.querySelector(s),f=$('#f'),dlg=$('#dlg'),carrinhoEl=$('#carrinho');
@@ -114,7 +116,8 @@ const ler=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){ret
 const gravar=(k,v)=>{try{const antes=localStorage.getItem(k);localStorage.setItem(k,JSON.stringify(v));window.aoGravar?.(k,v,antes);return true}catch(e){aviso('Não consegui salvar neste aparelho.');return false}};
 let prods=ler('imp-produtos',PADRAO),cfg=ler('imp-cfg',{taxa:5}),hist=ler('imp-historico',[]),cart=[],aba='Todos';
 // nomes novos também em aparelhos que já tinham o cardápio salvo
-prods.forEach(p=>p.n={'Jarra de suco de laranja 1 L':'Suco de Laranja - Jarra 1 L','Copo de suco de laranja 400 ml':'Suco de Laranja - Copo 400 ml'}[p.n]||p.n);
+const novoNome=n=>({'Jarra de suco de laranja 1 L':'Suco de Laranja - Jarra 1 L','Copo de suco de laranja 400 ml':'Suco de Laranja - Copo 400 ml','Império Tudo':'Tudo 2 Massas','Imperatriz':'Tudo 1 Massa'}[n]||n);
+prods.forEach(p=>p.n=novoNome(p.n));
 // Equipe: os 6 iniciais ficam fixos no código; o aparelho guarda só os extras e os desativados
 const FIXOS=['Ana Beatriz','Carlos Alexandre','Leandro','Kauam','Mateus','Josi Ane'];
 let time=ler('imp-equipe',{extra:[],off:[]}),atual=ler('imp-atual','');
@@ -166,7 +169,7 @@ const semTxt=l=>l.map(x=>'SEM '+x).join(', ');
 const linhaDet=d=>`<small class="${d.startsWith('⛔')?'sem':/^(Obs\.:|⚠️)/.test(d)?'obs':''}">${esc(d)}</small>`;
 function add(nome,det,v,sabores){const i=cart.find(x=>x.nome==nome&&x.v==v&&x.det.join()==det.join());i?i.q++:cart.push({nome,det,v,q:1,sabores});pedido()}
 const pastel=p=>p.c!='Bebidas';
-const soInteiro=p=>['Império Tudo','Imperatriz'].includes(p.n);
+const soInteiro=p=>['Tudo 2 Massas','Tudo 1 Massa'].includes(p.n);
 const meia=p=>p.m??p.p/2;
 function suco(p){
   abrir(`<form id="m"><h2>${esc(p.n)}</h2><p><b>Como o cliente quer?</b> (opcional)</p>${['Sem gelo','Sem açúcar'].map(x=>`<label class="op prep"><input type="checkbox" name="prep" value="${x}">${x}</label>`).join('')}
@@ -180,15 +183,15 @@ function escolher(k){
   const ch=(n,l)=>l.map(x=>`<label class="op"><input type="checkbox" name="${n}" value="${esc(x)}">${esc(x)}</label>`).join('');
   const lista=sel=>prods.filter(x=>pastel(x)&&!soInteiro(x)).map(x=>`<option value="${prods.indexOf(x)}" ${x===sel?'selected':''}>${esc(x.n)} · metade ${R(meia(x))}</option>`).join('');
   const opcao=(v,ic,tit,sub,on)=>`<label class="tam"><input type="radio" name="tam" value="${v}" ${on?'checked':''}><i>${ic}</i><span><b>${tit}</b><small>${sub}</small></span></label>`;
-  const bloco=h=>`<div id="sem${h}"></div>`+(soInteiro(p)?'':`<p>Adicionais (2 grátis${h?' nesta metade':''}, depois R$ 1,00)</p>${ch('ad'+h,SALG)}<p>Recheio extra (+R$ 3,00 cada)</p>${ch('re'+h,RECH)}`);
+  const bloco=h=>`<div id="sem${h}"></div>`+(soInteiro(p)?`<p><b>Acrescentar carne (+R$ 3,00 cada)</b></p>${ch('re'+h,RECH)}`:`<p>Adicionais (2 grátis${h?' nesta metade':''}, depois R$ 1,00)</p>${ch('ad'+h,SALG)}<p>Recheio extra (+R$ 3,00 cada)</p>${ch('re'+h,RECH)}`);
   abrir(`<form id="m"><h2>${esc(p.n)}</h2>${soInteiro(p)?`<div class="incluso"><b>Já vai incluso (${parseInt(p.d)||1} massa${parseInt(p.d)>1?'s':''}):</b>${esc((p.d||'').replace(/^\d+ massas?\. /,''))}</div>`:p.d?`<p>${esc(p.d)}</p>`:''}
   <p><b>1. Escolha o tamanho</b></p><div class="tams">${opcao('i','🟡','Pastel Inteiro','1 sabor · '+R(p.p),true)}${soInteiro(p)?'':opcao('h','🌗','Meio a Meio','2 sabores, 1 pastel inteiro')+opcao('m','◐','Apenas 1 Metade','Meio pastel avulso · '+R(meia(p)))}</div>
   <div id="seg" hidden><label>1º sabor<select name="s1">${lista(p)}</select></label><label>2º sabor<select name="s2"><option value="">Escolha o 2º sabor</option>${lista()}</select></label></div>
   <div id="unico">${bloco('')}</div><div id="duplo" hidden>${[1,2].map(h=>`<fieldset><legend id="t${h}"></legend>${bloco(h)}</fieldset>`).join('')}</div>
   <label>Observação deste item<input name="o"></label><div class="linha"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button id="ok"></button></div></form>`);
   const m=$('#m'),dono={};
-  // "Retirar ingredientes" só em Vegetariano, Pizza, Império Tudo e Imperatriz
-  const semDe=(h,sab)=>{if(dono[h]===sab)return;dono[h]=sab;$('#sem'+h).innerHTML=sab&&/vegetariano|pizza|império tudo|imperatriz/i.test(sab.n)?`<p class="rt">Retirar ingredientes (Sem...)</p>${ingredientes(sab).map(x=>`<label class="op tira"><input type="checkbox" name="sem${h}" value="${esc(x)}">Sem ${esc(x)}</label>`).join('')}`:''};
+  // "Retirar ingredientes" só em Vegetariano, Pizza, Tudo 2 Massas e Tudo 1 Massa
+  const semDe=(h,sab)=>{if(dono[h]===sab)return;dono[h]=sab;$('#sem'+h).innerHTML=sab&&/vegetariano|pizza|^tudo [12] massa/i.test(sab.n)?`<p class="rt">Retirar ingredientes (Sem...)</p>${ingredientes(sab).map(x=>`<label class="op tira"><input type="checkbox" name="sem${h}" value="${esc(x)}">Sem ${esc(x)}</label>`).join('')}`:''};
   const calc=()=>{const q=n=>[...m.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value),tam=m.tam.value,
     p1=tam=='h'?prods[m.s1.value]:p,p2=tam=='h'&&m.s2.value!==''?prods[m.s2.value]:null,
     partes=(tam=='h'?['1','2']:['']).map(h=>({ad:q('ad'+h),re:q('re'+h),sem:q('sem'+h)})),
@@ -315,6 +318,22 @@ function notificar(p){
   el.textContent=`🔔 Pedido ${p.tipo=='Mesa'?'da Mesa '+p.mesa:'de '+p.cliente+' ('+p.tipo+')'} está PRONTO!${p.consumo=='Para Levar'?' 🛍️ Para levar':''}`;
   el.hidden=false;clearTimeout(sumir);sumir=setTimeout(()=>el.hidden=true,8000);
 }
+// Controle da loja: fechar agora e dias sem atendimento (0=domingo ... 6=sábado)
+let ctrl=ler('imp-loja',{fechada:false,folgas:[2]});
+const DIAS=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const diaIpora=()=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short'}).format(new Date()));
+function botaoLoja(){const fora=ctrl.fechada||ctrl.folgas.includes(diaIpora()),b=$('#btLoja');b.textContent=ctrl.fechada?'🔴 Loja OFFLINE':fora?'🔴 Folga hoje':'🟢 Loja Aberta';b.classList.toggle('fora',fora)}
+function controleLoja(){
+  abrir(`<form id="cl"><h2>⚙️ Controle da Loja</h2><label class="offline"><input type="checkbox" name="fechada" ${ctrl.fechada?'checked':''}>🔴 Deixar loja OFFLINE agora</label>
+  <p>Marque os dias SEM atendimento:</p>${DIAS.map((d,k)=>`<label class="dia"><input type="checkbox" name="dia" value="${k}" ${ctrl.folgas.includes(k)?'checked':''}>${d}</label>`).join('')}
+  <button class="grande">Salvar e Aplicar</button><button type="button" class="sec grande" style="margin-top:8px" onclick="dlg.close()">Fechar</button></form>`);
+  $('#cl').onsubmit=e=>{e.preventDefault();
+    ctrl={fechada:e.target.fechada.checked,folgas:[...e.target.querySelectorAll('[name=dia]:checked')].map(x=>+x.value)};
+    if(!gravar('imp-loja',ctrl))return;botaoLoja();dlg.close();
+    if(!window.sincronizado?.())aviso('Salvo só neste aparelho. Para mudar o cardápio dos clientes, entre na conta da loja (⚙️ Painel) pelo link do GitHub.')};
+}
+setInterval(botaoLoja,60000);
+
 // Mesas, pedidos e caixa
 let tela='novo';
 const ETAPA={preparo:'Na Cozinha (Montando)',fritando:'Com o Fritador',pronto:'Pronto',saiu:'Saiu para Entrega',pago:'Pago'};
@@ -402,7 +421,7 @@ function pago(id,pag){
   Object.assign(p,{pag,recebedor:quem,status:'pago',pagoDia:hoje()});gravar('imp-historico',hist);dlg.close();atualizar();
 }
 addEventListener('storage',e=>{if(e.key=='imp-atual'){atual=ler('imp-atual','');mostrarAtendente()}atualizar()});
-f.taxa.value=cfg.taxa;mostrarAtendente();botaoSom();catalogo();pedido();atualizar();
+f.taxa.value=cfg.taxa;mostrarAtendente();botaoSom();botaoLoja();catalogo();pedido();atualizar();
 </script>
 <script type="module">
 // Sincronização entre aparelhos (Firebase). A proteção vem do login da loja e das Regras do Firestore.
@@ -432,6 +451,7 @@ function enviarConfig(k){
   const manda=(id,v)=>F.setDoc(F.doc(db,'config',id),copia(v)).catch(falhou);
   if(k=='imp-equipe')manda('equipe',time);
   if(k=='imp-cfg')manda('cfg',cfg);
+  if(k=='imp-loja')manda('loja',ctrl);
   if(k=='imp-produtos'){
     manda('cardapio',{lista:prods.map(({foto,...r})=>r)});
     // cada foto vai separada para não estourar o tamanho de um documento
@@ -439,7 +459,7 @@ function enviarConfig(k){
   }
 }
 window.aoGravar=(k,v,antes)=>{
-  if(k!='imp-historico'){if(ativo&&['imp-equipe','imp-cfg','imp-produtos'].includes(k))enviarConfig(k);return}
+  if(k!='imp-historico'){if(ativo&&['imp-equipe','imp-cfg','imp-produtos','imp-loja'].includes(k))enviarConfig(k);return}
   let velhos={};try{velhos=Object.fromEntries((JSON.parse(antes)||[]).map(p=>[p.id,JSON.stringify(p)]))}catch(e){}
   const mudados=v.filter(p=>velhos[p.id]!==JSON.stringify(p));
   if(ativo)enviarPedidos(mudados);
@@ -468,7 +488,7 @@ function receberPedidos(snap){
   else if(snap.metadata.hasPendingWrites)situacao('🟡 Enviando…');
   else situacao('🟢 Aparelhos sincronizados','ok');
 }
-const montarCardapio=lista=>{prods=lista.map(p=>fotos[p.n]?{...p,foto:fotos[p.n]}:p);guardar('imp-produtos',prods);catalogo()};
+const montarCardapio=lista=>{prods=lista.map(p=>{const n=novoNome(p.n),foto=fotos[n]||fotos[p.n];return foto?{...p,n,foto}:{...p,n}});guardar('imp-produtos',prods);catalogo()};
 function ouvirConfig(id,chave,aplicar){
   parar.push(F.onSnapshot(F.doc(db,'config',id),s=>{
     if(s.exists())aplicar(s.data());else if(!s.metadata.fromCache)enviarConfig(chave);
@@ -481,6 +501,7 @@ function conectar(){
   ouvirConfig('equipe','imp-equipe',d=>{time={extra:d.extra||[],off:d.off||[]};guardar('imp-equipe',time);mostrarAtendente()});
   ouvirConfig('cfg','imp-cfg',d=>{if(d.taxa===cfg.taxa)return;cfg=d;guardar('imp-cfg',cfg);f.taxa.value=cfg.taxa;totais()});
   ouvirConfig('cardapio','imp-produtos',d=>montarCardapio(d.lista));
+  ouvirConfig('loja','imp-loja',d=>{ctrl={fechada:!!d.fechada,folgas:d.folgas||[]};guardar('imp-loja',ctrl);botaoLoja()});
 }
 function pedirLogin(){
   tela.innerHTML=`<form id="lf"><h2>☁️ Conta da loja</h2><p>Entre uma vez neste aparelho para sincronizar os pedidos.</p><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="senha" type="password" required autocomplete="current-password"></label><p id="erroLogin" class="obs" hidden></p><button class="grande">Entrar</button><button type="button" class="sec" id="semSync">Usar só neste aparelho</button></form>`;
@@ -490,6 +511,7 @@ function pedirLogin(){
     A.signInWithEmailAndPassword(auth,e.target.email.value.trim(),e.target.senha.value).catch(x=>{el.hidden=false;
       el.textContent=x.code=='auth/network-request-failed'?'Sem internet.':x.code=='auth/operation-not-allowed'?'Ative o login por e-mail e senha no Firebase.':'Não entrou. Confira e-mail e senha. ('+x.code+')'})};
 }
+window.sincronizado=()=>ativo;
 window.contaLoja=()=>{
   dlg.close();
   if(!auth)return aviso('A sincronização não carregou. Abra pelo link publicado (GitHub) e com internet.');
