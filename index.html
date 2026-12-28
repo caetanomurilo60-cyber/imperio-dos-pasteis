@@ -213,6 +213,15 @@ nav button.on{background:#f5b70024;border-color:#f5b70059}
 button:disabled{opacity:.4;cursor:not-allowed}
 #print{display:none}
 @media print{@page{margin:4mm}body{background:#fff!important;padding:0!important}body>*:not(#print){display:none!important}#print{display:block!important;color:#000;background:#fff;font:700 14px/1.45 monospace;white-space:pre-wrap;max-width:76mm;margin:0;padding:0;border:0}}
+/* aviso de celular desligado e pedido enviado */
+#desligado{display:block;width:calc(100% - 28px);margin:12px 14px 0;background:#b91c1c;color:#fff;font-size:1rem;line-height:1.35;text-align:left;border:2px solid #fff}
+#enviou{position:fixed;left:12px;right:12px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;max-width:520px;margin:auto;display:flex;align-items:center;gap:10px;justify-content:space-between;background:#166534;color:#fff;font-weight:800;padding:10px 10px 10px 16px;border-radius:14px;box-shadow:0 8px 24px #000a}
+#enviou.alerta{background:#b45309}#enviou button{background:#ffffff26;color:#fff;font-size:.88rem;padding:8px 12px;flex:none}
+.quem{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:999.98px){#enviou{bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
+/* editar pedido */
+#edicao{background:#1e3a8a;color:#fff;border-radius:12px;padding:12px;margin-bottom:12px}#edicao b{display:block;margin-bottom:10px}#edicao button{font-size:.88rem;padding:9px 12px;min-height:42px;margin:0 6px 6px 0}
+.mudou{background:#1e3a8a;border:2px solid #93c5fd;color:#fff;border-radius:10px;padding:10px 12px;margin:10px 0;line-height:1.45}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
 </head>
@@ -220,11 +229,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="menu"><header><div class="marca"><i>👑</i><h1>Império dos Pastéis<small>Atendimento</small></h1></div><span id="nuvem" role="status">⚠️ Só neste aparelho</span></header>
 <p class="grupo">Operação</p><nav aria-label="Telas"><button onclick="ver('novo')" data-v="novo"><i>🛒</i><span class="longo">Lançar Pedido</span><span class="curto">Pedido</span></button><button onclick="ver('mesas')" data-v="mesas"><i>🪑</i><span class="longo">Mesas (M / F)</span><span class="curto">Mesas</span></button><button onclick="ver('pedidos')" data-v="pedidos"><i>🥟</i><span class="longo">Fechar Pastel</span><span class="curto">Cozinha</span><span class="n" id="cont"></span></button><button onclick="ver('fritador')" data-v="fritador"><i>🍳</i><span class="longo">Fritador</span><span class="curto">Fritador</span><span class="n" id="fritos"></span></button><button onclick="ver('entregas')" data-v="entregas"><i>🛵</i><span class="longo">Entregas</span><span class="curto">Entregas</span><span class="n" id="nent"></span></button><button onclick="ver('caixa')" data-v="caixa"><i>💰</i><span class="longo">Caixa e Prontos</span><span class="curto">Caixa</span><span class="n" id="prontos"></span></button></nav>
 <p class="grupo">Loja</p><div class="ctr"><button id="btLoja" onclick="controleLoja()"></button><button data-v="comanda" onclick="ver('comanda')">📋 Comanda de Ingredientes</button><button class="sec" id="btSom" onclick="alternarSom()"></button><button class="sec" onclick="historico()">📊 Histórico &amp; Planilhas</button><button class="sec" onclick="painel()">⚙️ Painel</button></div></div>
+<button id="desligado" hidden onclick="window.contaLoja?.()">⚠️ Os pedidos deste celular NÃO aparecem nos outros. Toque aqui para entrar na conta da loja.</button>
 <div class="cabec"><div><h2 id="titulo"></h2><p id="legenda"></p></div><div class="atend">👤 Atendente:<span id="atNome"></span><button type="button" id="trocar" onclick="escolherAtendente('')">Trocar atendente</button><select id="atendente" aria-label="Atendente" onchange="escolherAtendente(this.value)"></select></div></div>
 <div id="tela">
 <main><input id="busca" type="search" placeholder="🔎 Buscar produto..." oninput="catalogo()"><button type="button" class="sec" id="btAcabou" onclick="telaAcabou()"></button><div id="abas"></div><div id="grade"></div></main>
 <aside id="carrinho">
-<h2>Pedido</h2><p id="quem"></p><div id="itens"></div>
+<div id="edicao" hidden><b></b><button type="button" class="sec" onclick="sairEdicao()">Sair sem salvar</button><button type="button" class="sec" onclick="cancelarEditado(this)">🗑️ Cancelar pedido</button></div><h2>Pedido</h2><p id="quem"></p><div id="itens"></div>
 <form id="f" onsubmit="finalizar(event)">
 <label>Atendimento<select name="tipo"><option>Mesa</option><option>Retirada</option><option>Entrega</option></select></label>
 <label id="cNome">Nome do cliente<input name="cliente"></label>
@@ -240,7 +250,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <label>Observações<textarea name="obs" placeholder="Ex.: tirar cebola"></textarea></label>
 <div class="consumo"><label><input type="radio" name="consumo" value="Comer no Local" checked>🍽️ Comer no Local</label><label><input type="radio" name="consumo" value="Para Levar">🛍️ Para Levar (Viagem)</label><label class="larga"><input type="radio" name="consumo" value="Entrega">🛵 Entrega (Delivery)</label></div>
 <div class="linha"><span>Total</span><span class="total" id="total"></span></div>
-<button class="grande">Enviar para a Cozinha</button>
+<button class="grande" id="btEnviar">Enviar para a Cozinha</button>
 </form>
 </aside>
 </div>
@@ -249,6 +259,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <dialog id="dlg"></dialog>
 <dialog id="login"></dialog>
 <pre id="print"></pre>
+<div id="enviou" role="status" hidden><span></span><button type="button">Ver / Imprimir</button></div>
 <div id="toast" role="status" hidden onclick="this.hidden=true"></div>
 <script>
 // ingredientes e preços gerais; o dono muda em Editar cardápio
@@ -381,7 +392,7 @@ const taxa=()=>f.tipo.value=='Entrega'?+f.taxa.value||0:0;
 function qtd(k,d){cart[k].q+=d;if(cart[k].q<1)cart.splice(k,1);pedido()}
 function pedido(){
   $('#itens').innerHTML=cart.map((i,k)=>`<div class="item"><b>${esc(i.nome)}</b>${i.det.map(linhaDet).join('')}<div class="linha"><span><button type="button" class="sec" onclick="qtd(${k},-1)">−</button> ${i.q} <button type="button" class="sec" onclick="qtd(${k},1)">+</button></span><b>${R(i.v*i.q)}</b></div></div>`).join('')||'<p>Toque nos produtos para adicionar.</p>';
-  totais();
+  mostrarEdicao();totais();
 }
 function totais(){
   const t=f.tipo.value,tot=sub()+taxa();
@@ -401,7 +412,7 @@ f.onchange=e=>{
 };
 function finalizar(e){
   e.preventDefault();if(!cart.length)return aviso('Adicione ao menos um item.');
-  if(!atual){aviso('Escolha o atendente no topo da tela antes de enviar o pedido.');return}
+  if(!atual)return quemLanca();
   const d=Object.fromEntries(new FormData(f)),tot=sub()+taxa();
   if(d.tipo=='Mesa')d.cliente='';
   let entrega=null;
@@ -412,12 +423,66 @@ function finalizar(e){
     entrega={fone:d.fone.trim(),end:`${d.rua.trim()}, ${d.numero.trim()} - ${d.bairro.trim()}`,ref:d.ref.trim(),pag:d.pagEnt,para,troco:para?para-tot:0,taxa:taxa()};
   }
   hist=ler('imp-historico',hist);
-  const n=hist.filter(p=>p.dia==hoje()).length+1;
-  const txt=['*IMPÉRIO DOS PASTÉIS*',`*PEDIDO #${n}* - ${hoje()} ${new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`,d.tipo=='Mesa'?`Mesa ${d.mesa}`:`${d.tipo} - ${d.cliente}`,`Atendente: ${atual}`,entrega?'🛵 ENTREGA (Delivery)':d.consumo=='Para Levar'?'🛍️ PARA LEVAR (Viagem)':'🍽️ Comer no Local',...(entrega?[`Telefone: ${entrega.fone}`,`Endereço: ${entrega.end}`,...(entrega.ref?[`Referência: ${entrega.ref}`]:[]),`Forma de pagamento: ${entrega.pag}${entrega.para?` · troco para ${R(entrega.para)} (levar ${R(entrega.troco)})`:''}`]:[]),'',...cart.flatMap(i=>[`${i.q}x ${i.nome} - ${R(i.v*i.q)}`,...i.det.map(x=>'   '+x)]),'',...(d.obs?[`Obs.: ${d.obs}`]:[]),...(d.tipo=='Entrega'?[`Taxa de entrega: ${R(taxa())}`]:[]),`*Total: ${R(tot)}*`].join('\n');
+  const velho=edicao&&hist.find(x=>x.id==edicao.id),agora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(edicao&&(!velho||velho.cancelado||velho.status!='preparo')){sairEdicao();return aviso('Enquanto você editava, este pedido saiu da cozinha. A alteração não foi salva.')}
+  const n=velho?velho.n:hist.filter(p=>p.dia==hoje()).length+1,dia=velho?velho.dia:hoje(),hora=velho?velho.hora:agora,quemFez=velho?velho.atendente:atual;
+  const txt=['*IMPÉRIO DOS PASTÉIS*',`*PEDIDO #${n}* - ${dia} ${hora}`,...(velho?[`Alterado às ${agora} por ${atual}`]:[]),d.tipo=='Mesa'?`Mesa ${d.mesa}`:`${d.tipo} - ${d.cliente}`,`Atendente: ${quemFez}`,entrega?'🛵 ENTREGA (Delivery)':d.consumo=='Para Levar'?'🛍️ PARA LEVAR (Viagem)':'🍽️ Comer no Local',...(entrega?[`Telefone: ${entrega.fone}`,`Endereço: ${entrega.end}`,...(entrega.ref?[`Referência: ${entrega.ref}`]:[]),`Forma de pagamento: ${entrega.pag}${entrega.para?` · troco para ${R(entrega.para)} (levar ${R(entrega.troco)})`:''}`]:[]),'',...cart.flatMap(i=>[`${i.q}x ${i.nome} - ${R(i.v*i.q)}`,...i.det.map(x=>'   '+x)]),'',...(d.obs?[`Obs.: ${d.obs}`]:[]),...(d.tipo=='Entrega'?[`Taxa de entrega: ${R(taxa())}`]:[]),`*Total: ${R(tot)}*`].join('\n');
+  if(velho){
+    const o=oQueMudou(edicao.antes,cart);if(d.obs!=(velho.obs||''))o.push('Observação: '+(d.obs||'(tirada)'));
+    Object.assign(velho,{total:tot,txt,tipo:d.tipo,mesa:d.tipo=='Mesa'?d.mesa:null,cliente:d.cliente,consumo:d.consumo,entrega,itens:cart,obs:d.obs});
+    if(quemE(velho)!=edicao.quem)o.push(`Era ${edicao.quem}, agora é ${quemE(velho)}`);
+    if(o.length)velho.editado={em:Date.now(),hora:agora,por:atual,o};
+    gravar('imp-historico',hist);sairEdicao();atualizar();return recadoEnviado(`✅ Pedido #${n} alterado`,velho.id);
+  }
   const p={id:Date.now(),n,dia:hoje(),total:tot,txt,cancelado:false,status:'preparo',tipo:d.tipo,mesa:d.tipo=='Mesa'?d.mesa:null,cliente:d.cliente,atendente:atual,consumo:d.consumo,entrega,itens:cart,obs:d.obs,hora:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
   hist.push(p);gravar('imp-historico',hist);
-  cart=[];f.reset();f.taxa.value=cfg.taxa;pedido();atualizar();resumo(p.id);
+  cart=[];f.reset();f.taxa.value=cfg.taxa;pedido();atualizar();mostrarEnviado(p);if(innerWidth<=800)scrollTo(0,0);
 }
+// escolheu o nome, o pedido já vai
+function quemLanca(){
+  abrir(`<h2>Quem está lançando?</h2><div class="quem">${ativos().map((n,k)=>`<button type="button" data-k="${k}">${esc(n)}</button>`).join('')}</div><button type="button" class="sec" onclick="dlg.close()">Voltar</button>`);
+  dlg.querySelectorAll('.quem button').forEach(b=>b.onclick=()=>{escolherAtendente(ativos()[b.dataset.k]);dlg.close();f.requestSubmit()});
+}
+function recadoEnviado(t,id){const el=$('#enviou'),so=window.sincronizado&&!window.sincronizado();el.className=so||!navigator.onLine?'alerta':'';el.firstChild.textContent=t+(so?' SÓ neste celular':'');el.lastChild.onclick=()=>{el.hidden=true;resumo(id)};el.hidden=false;clearTimeout(mostrarEnviado.t);mostrarEnviado.t=setTimeout(()=>el.hidden=true,4500)}
+function mostrarEnviado(p){
+  const el=$('#enviou'),so=window.sincronizado&&!window.sincronizado(),quem=p.tipo=='Mesa'?'Mesa '+p.mesa:p.cliente;
+  el.className=so||!navigator.onLine?'alerta':'';
+  el.firstChild.textContent=so?`⚠️ Pedido #${p.n} salvo SÓ neste celular`:!navigator.onLine?`🟡 Pedido #${p.n} guardado. Vai quando a internet voltar`:`✅ Pedido #${p.n} lançado · ${quem}`;
+  el.lastChild.onclick=()=>{el.hidden=true;resumo(p.id)};el.hidden=false;clearTimeout(mostrarEnviado.t);mostrarEnviado.t=setTimeout(()=>el.hidden=true,so?8000:4500);
+}
+// ---- Editar pedido que ainda está na cozinha: volta para a tela de lançar e salva no mesmo pedido ----
+let edicao=null;
+function editarPedido(id){
+  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);
+  if(!p||p.cancelado||p.status!='preparo'){atualizar();return aviso('Este pedido já saiu da cozinha. Se precisar mudar, toque antes em "Voltar à Cozinha".')}
+  // guarda o pedido que alguém já estava montando
+  const guardado=edicao?edicao.guardado:{cart,campos:Object.fromEntries(new FormData(f))};
+  edicao={id,n:p.n,quem:quemE(p),antes:JSON.parse(JSON.stringify(p.itens||[])),guardado,volta:edicao?edicao.volta:tela};
+  const e=p.entrega||{},m=/^(.*), (.*?) - (.*)$/.exec(e.end||'')||[];
+  porCampos({tipo:p.tipo,mesa:p.mesa||'',cliente:p.cliente||'',obs:p.obs||'',consumo:p.consumo,fone:e.fone||'',rua:m[1]||e.end||'',numero:m[2]||'',bairro:m[3]||'',ref:e.ref||'',taxa:e.taxa??cfg.taxa,pagEnt:e.pag||'',troco:e.para||''});
+  cart=JSON.parse(JSON.stringify(p.itens||[]));if(dlg.open)dlg.close();ver('novo');pedido();carrinhoEl.scrollIntoView();
+}
+function porCampos(c){f.reset();f.taxa.value=cfg.taxa;for(const k of ['tipo','mesa','cliente','obs','fone','rua','numero','bairro','ref','taxa','pagEnt','troco'])if(c[k]!=null)f[k].value=c[k];totais();if(c.consumo)f.consumo.value=c.consumo;totais()}
+function sairEdicao(){
+  const x=edicao;edicao=null;cart=x.guardado.cart;porCampos(x.guardado.campos);pedido();ver(x.volta=='editar'?'pedidos':x.volta);
+}
+function mostrarEdicao(){
+  $('#edicao').hidden=!edicao;$('#btEnviar').textContent=edicao?'✅ Salvar alteração':'Enviar para a Cozinha';
+  if(edicao)$('#edicao b').textContent=`✏️ Editando pedido #${edicao.n} · ${edicao.quem}`;
+}
+function cancelarEditado(b){
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para cancelar o pedido';setTimeout(()=>{delete b.dataset.ok;b.textContent='🗑️ Cancelar pedido'},4000);return}
+  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==edicao.id);delete b.dataset.ok;b.textContent='🗑️ Cancelar pedido';
+  if(p?.status!='preparo'){sairEdicao();return aviso('Este pedido já saiu da cozinha. Não cancelei.')}
+  p.cancelado=true;gravar('imp-historico',hist);sairEdicao();
+}
+// o que entrou e o que saiu, para a cozinha não errar
+function oQueMudou(a,b){
+  const conta=l=>{const m={};l.forEach(i=>{const k=[i.sabores||i.nome.replace(/ \(inteiro\)$/,''),...i.det.filter(d=>!i.sabores||!/^\* /.test(d))].join(' · ');m[k]=(m[k]||0)+i.q});return m},x=conta(a),y=conta(b),r=[];
+  for(const k of new Set([...Object.keys(x),...Object.keys(y)])){const d=(y[k]||0)-(x[k]||0);if(d)r.push(`${d>0?'➕ Entrou':'➖ Saiu'} ${Math.abs(d)}x ${k}`)}
+  return r;
+}
+const seloEdicao=p=>p.editado?`<div class="mudou"><b>✏️ ALTERADO às ${esc(p.editado.hora)}</b> por ${esc(p.editado.por)}${p.editado.o.map(t=>`<br>${esc(t)}`).join('')}</div>`:'';
 function resumo(id){
   const p=achar(id);
   abrir(`<h2>${p.cancelado?'Pedido cancelado':'Pedido salvo'}</h2><pre id="txt">${esc(p.txt)}</pre><div class="linha"><button onclick="imprimirPedido(${p.id})">🖨️ Imprimir</button><button onclick="copiar(this)">Copiar</button><button onclick="location.href='https://wa.me/?text='+encodeURIComponent($('#txt').textContent)">WhatsApp</button><button class="sec" onclick="dlg.close()">Fechar</button></div>`);
@@ -430,11 +495,11 @@ function noPeriodo(){
   return [...antigos.filter(p=>!tem.has(p.id)),...h].sort((a,b)=>a.id-b.id).filter(p=>!periodo||data(p.pagoDia||p.dia)>=ini).reverse();
 }
 function historico(jaBuscou){
-  if(jaBuscou!==true&&(!periodo||periodo>7)&&window.sincronizado?.()&&inicioPeriodo()<antigosDesde&&!buscando)trazerAntigos();
+  if(jaBuscou!==true&&(!periodo||periodo>1)&&window.sincronizado?.()&&inicioPeriodo()<antigosDesde&&!buscando)trazerAntigos();
   hist=ler('imp-historico',hist);const l=noPeriodo(),pg=l.filter(p=>!p.cancelado&&p.status=='pago'),tot=pg.reduce((s,p)=>s+p.total,0),q={};
   pg.forEach(p=>(p.itens||[]).forEach(i=>{const k=i.sabores||i.nome;q[k]=(q[k]||0)+i.q}));
   const card=(a,b)=>`<div class="mesa">${a}<b style="font-size:1.2rem">${b}</b></div>`;
-  abrir(`<h2>Histórico &amp; Planilhas</h2><label>Período<select id="periodo" onchange="periodo=+this.value;historico()">${[[1,'Hoje'],[7,'Últimos 7 dias'],[30,'Últimos 30 dias'],[0,'Tudo']].map(([v,n])=>`<option value="${v}" ${v==periodo?'selected':''}>${n}</option>`).join('')}</select></label>${buscando?'<p class="obs">⏳ Buscando os pedidos antigos… os valores ainda vão mudar.</p>':antigosErro&&(!periodo||periodo>7)?'<p class="obs">⚠️ Não consegui buscar os pedidos antigos. Confira a internet e abra o histórico de novo.</p>':''}
+  abrir(`<h2>Histórico &amp; Planilhas</h2><label>Período<select id="periodo" onchange="periodo=+this.value;historico()">${[[1,'Hoje'],[7,'Últimos 7 dias'],[30,'Últimos 30 dias'],[0,'Tudo']].map(([v,n])=>`<option value="${v}" ${v==periodo?'selected':''}>${n}</option>`).join('')}</select></label>${buscando?'<p class="obs">⏳ Buscando os pedidos antigos… os valores ainda vão mudar.</p>':antigosErro&&(!periodo||periodo>1)?'<p class="obs">⚠️ Não consegui buscar os pedidos antigos. Confira a internet e abra o histórico de novo.</p>':''}
   <div class="cards">${card('Recebido',R(tot))}${card('Pedidos pagos',pg.length)}${card('Ticket médio',R(pg.length?tot/pg.length:0))}${['Pix','Cartão','Dinheiro'].map(x=>card(x,R(pg.reduce((s,p)=>s+valorPag(p,x),0)))).join('')}</div>
   <h2>Mais vendidos</h2>${Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>`<div class="linha"><span>${esc(n)}</span><b>${v}</b></div>`).join('')||'<p>Sem vendas no período.</p>'}
   <div class="acoes"><button onclick="baixarPlanilha()">⬇️ Baixar planilha</button><button onclick="copiarPlanilha(this)">Copiar planilha</button></div>
@@ -501,6 +566,8 @@ function alternarSom(){som=!som;gravar('imp-som',som);botaoSom();sino();if(som)t
 addEventListener('pointerdown',()=>{if(som)ligarAudio()});
 // vibra no Android; o iPhone não libera vibração para sites
 function tremer(){try{navigator.vibrate?.([300,120,300,120,500])}catch(e){}}
+function chegouPedido(l,tit='🆕 Pedido novo'){const p=l[l.length-1];try{navigator.vibrate?.(150)}catch(e){}
+  const el=$('#toast');if(!el.hidden&&/PRONTO/.test(el.textContent))return;el.textContent=l.length>1&&tit[0]!='✏'?`🆕 ${l.length} pedidos novos`:`${tit} · ${quemE(p)}`;el.hidden=false;clearTimeout(sumir);sumir=setTimeout(()=>el.hidden=true,3500)}
 function notificar(p){
   tremer();
   const el=$('#toast');
@@ -571,11 +638,12 @@ function ver(v){tela=v;$('#tela').hidden=v!='novo';$('#vista').hidden=v=='novo';
 function ticket(p){
   const volta={fritando:['preparo','↩️ Voltar à Cozinha'],pronto:pasteis(p).length?['fritando','↩️ Voltar ao Fritador']:['preparo','↩️ Voltar à Cozinha'],saiu:['pronto','↩️ Ainda não saiu']}[p.status];
   return `<div class="ticket ${p.status=='pronto'?'pronto':'ocupada'}">${etiqueta(p.status)}<pre>${esc(p.txt)}</pre>${passo(p)}<div class="acoes">
+  ${p.status=='preparo'?`<button class="sec" onclick="editarPedido(${p.id})">✏️ Editar pedido</button>`:''}
   ${volta?`<button class="sec" onclick="mudar(${p.id},'${volta[0]}')">${volta[1]}</button>`:''}
   ${p.status=='pronto'&&p.tipo!='Entrega'?`<button onclick="receber(${p.id})">Receber ${R(p.total)}</button>`:''}<button class="sec" onclick="resumo(${p.id})">Imprimir / WhatsApp</button></div></div>`;
 }
 function cozinha(p,k){
-  return `<div class="ticket ocupada${k?'':' primeiro'}">${fila(p,k)}${topo(p)}${selo(p)}${itensHtml(p.itens||[])}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}${passo(p)}<button class="sec" style="margin-top:8px;width:100%" onclick="imprimirPedido(${p.id})">🖨️ Imprimir</button></div>`;
+  return `<div class="ticket ocupada${k?'':' primeiro'}">${fila(p,k)}${topo(p)}${selo(p)}${seloEdicao(p)}${itensHtml(p.itens||[])}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}${passo(p)}<div class="acoes" style="margin-top:8px"><button class="sec" style="flex:1" onclick="editarPedido(${p.id})">✏️ Editar pedido</button><button class="sec" style="flex:1" onclick="imprimirPedido(${p.id})">🖨️ Imprimir</button></div></div>`;
 }
 function atualizar(){
   hist=ler('imp-historico',hist);
@@ -773,21 +841,45 @@ const copia=v=>JSON.parse(JSON.stringify(v));
 const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const situacao=(txt,cls='')=>{$('#nuvem').textContent=txt;$('#nuvem').className=cls};
 let F,A,db,auth,ativo=false,remoto={},fotos={},parar=[],chegou=false;
-let pendentes=new Set(ler('imp-pendentes',[]));
 
-const falhou=e=>situacao(e?.code=='permission-denied'?'🔴 Sem permissão: confira as Regras no Firebase':'🔴 Erro na sincronização ('+(e?.code||'desconhecido')+')','erro');
-
-function enviarPedidos(lista){
-  for(const bruto of lista){
-    const p=copia(bruto),a=remoto[p.id],ref=F.doc(db,'pedidos',String(p.id));
-    remoto[p.id]=p;
-    if(!a){F.setDoc(ref,p).catch(falhou);continue}
-    // manda só o que mudou, para um aparelho não apagar o que o outro fez
-    const muda={};
-    for(const k of new Set([...Object.keys(a),...Object.keys(p)]))if(JSON.stringify(a[k])!==JSON.stringify(p[k]))muda[k]=k in p?p[k]:F.deleteField();
-    if(Object.keys(muda).length)F.updateDoc(ref,muda).catch(falhou);
-  }
+const falhou=e=>{console.warn('ajuste da loja',e?.code);aviso(e?.code=='permission-denied'?'Não salvou: a conta da loja está sem permissão. Confira as Regras no Firebase.':'Não salvou esta mudança. Confira a internet e tente de novo.')};
+const semRede=e=>console.warn('leitura',e?.code);
+// Fila de envio: cada pedido fica guardado no aparelho até o Firebase confirmar que recebeu.
+// Só vão os campos que mudaram, para um aparelho não apagar o que o outro fez.
+const lerFila=()=>ler('imp-pend',{}),voando=new Set();let erroPedidos=null,erroEnvio=null,doCache=true;
+const dif=(a,b)=>{const set={},del=[];for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))k in b?set[k]=b[k]:del.push(k);return{set,del}};
+function mostrarSituacao(){
+  const n=Object.keys(lerFila()).length,ped=n==1?'1 pedido':n+' pedidos';
+  $('#desligado').hidden=ativo;
+  if(!ativo)situacao('🔴 Este celular está desligado dos outros','erro');
+  else if((erroPedidos||erroEnvio)?.code=='permission-denied')situacao('🔴 Sem permissão: confira as Regras no Firebase','erro');
+  else if(erroPedidos)situacao('🔴 Sem conexão com os outros celulares. Tentando de novo…','erro');
+  else if(erroEnvio&&n)situacao(`🔴 ${ped} sem enviar. Tentando de novo…`,'erro');
+  else if(doCache)situacao(navigator.onLine?'🟡 Conectando…':`🟡 Sem internet${n?`: ${ped} esperando`:''}`);
+  else if(n)situacao('🟡 Enviando…');
+  else situacao('🟢 Aparelhos sincronizados','ok');
 }
+function registrar(p,velho){
+  const q=lerFila(),a=q[p.id],v=(a?.v||0)+1;p=copia(p);velho=velho||remoto[p.id];
+  if(a?.novo||!velho)q[p.id]={novo:p,v};
+  else{const d=dif(copia(velho),p),set={...a?.set,...d.set},del=[...new Set([...(a?.del||[]),...d.del])].filter(k=>!(k in d.set));for(const k of d.del)delete set[k];q[p.id]={set,del,v}}
+  guardar('imp-pend',q);if(ativo)mandar(p.id);
+}
+async function mandar(id){
+  const x=lerFila()[id];if(!ativo||!x||voando.has(id))return;voando.add(id);mostrarSituacao();let deu=false;
+  try{
+    const ref=F.doc(db,'pedidos',String(id));
+    if(x.novo)await F.setDoc(ref,x.novo);else await F.updateDoc(ref,{...x.set,...Object.fromEntries(x.del.map(k=>[k,F.deleteField()]))});
+    const q=lerFila(),y=q[id];deu=true;erroEnvio=null;
+    if(y){if(y.v==x.v)delete q[id];else if(x.novo&&y.novo)q[id]={...dif(x.novo,y.novo),v:y.v};guardar('imp-pend',q)}
+  }catch(e){
+    erroEnvio=e;console.warn('envio do pedido',id,e?.code);
+    if(e?.code=='not-found'){const q=lerFila(),p=ler('imp-historico',[]).find(p=>p.id==id);if(p)q[id]={novo:p,v:x.v};else delete q[id];guardar('imp-pend',q)}
+    setTimeout(()=>mandar(id),10000);
+  }
+  voando.delete(id);mostrarSituacao();if(deu)mandar(id);
+}
+const mandarFila=()=>Object.keys(lerFila()).forEach(id=>mandar(+id));
 let bebFv=0;
 function enviarConfig(k){
   const manda=(id,v)=>F.setDoc(F.doc(db,'config',id),copia(v)).catch(falhou);
@@ -804,33 +896,36 @@ function enviarConfig(k){
 }
 window.aoGravar=(k,v,antes)=>{
   if(k!='imp-historico'){if(ativo&&['imp-equipe','imp-loja','imp-comanda-cfg','imp-bebidas','imp-precos'].includes(k))enviarConfig(k);return}
-  let velhos={};try{velhos=Object.fromEntries((JSON.parse(antes)||[]).map(p=>[p.id,JSON.stringify(p)]))}catch(e){}
-  const mudados=v.filter(p=>velhos[p.id]!==JSON.stringify(p));
-  if(ativo)enviarPedidos(mudados);
-  else if(ler('imp-sync',false)){mudados.forEach(p=>pendentes.add(p.id));guardar('imp-pendentes',[...pendentes])}
+  let velhos={};try{velhos=Object.fromEntries((JSON.parse(antes)||[]).map(p=>[p.id,p]))}catch(e){}
+  for(const p of v)if(JSON.stringify(velhos[p.id])!==JSON.stringify(p))registrar(p,velhos[p.id]);
 };
 
 function receberPedidos(snap){
-  const nuvem=snap.docs.map(d=>d.data()),local=ler('imp-historico',[]);
-  // sino quando OUTRO aparelho marca um pedido como pronto
+  const nuvem=snap.docs.map(d=>d.data()),local=ler('imp-historico',[]),q=lerFila();
+  erroPedidos=null;doCache=snap.metadata.fromCache;
+  // avisos do que OUTRO aparelho fez
   const prontos=nuvem.filter(p=>['preparo','fritando'].includes(remoto[p.id]?.status)&&p.status=='pronto'&&!p.cancelado);
+  const novos=chegou?nuvem.filter(p=>!remoto[p.id]&&!q[p.id]&&!local.some(x=>x.id==p.id)&&aberto(p)):[];
+  const mudados=chegou?nuvem.filter(p=>p.editado&&remoto[p.id]&&p.editado.em!==remoto[p.id].editado?.em&&!q[p.id]&&aberto(p)):[];
   remoto=Object.fromEntries(nuvem.map(p=>[p.id,copia(p)]));
   const junto=Object.fromEntries(nuvem.map(p=>[p.id,p]));
   // sem resposta do servidor ainda: não apaga o que já está no aparelho
-  if(snap.metadata.fromCache&&!chegou)for(const p of local)junto[p.id]??=p;
-  const fila=local.filter(p=>pendentes.has(p.id));
-  for(const p of fila)junto[p.id]=p;
-  if(!snap.metadata.fromCache){
+  if(doCache&&!chegou)for(const p of local)junto[p.id]??=p;
+  if(!doCache){
+    // já estava na nuvem antes de esta página abrir: não manda outra vez
+    for(const d of snap.docs){const id=d.data().id;if(q[id]?.novo&&!voando.has(id)&&!d.metadata.hasPendingWrites)delete q[id]}
+    // celular que trabalhou desligado: ao entrar na conta, os pedidos dele sobem
+    if(primeira)for(const p of local)if(p.id>=CORTE()&&!junto[p.id]&&!q[p.id])q[p.id]={novo:p,v:1};
     if(!chegou&&local.length&&!ler('imp-backup',null))guardar('imp-backup',local);
-    chegou=true;
+    guardar('imp-pend',q);primeira=false;
   }
+  // o que ainda não foi confirmado continua aparecendo aqui
+  for(const id in q){const x=q[id],b=junto[id]||local.find(p=>p.id==id);
+    if(x.novo)junto[id]=x.novo;else if(b){const n={...b,...x.set};for(const k of x.del)delete n[k];junto[id]=n}}
+  if(!doCache)chegou=true;
   hist=Object.values(junto).sort((a,b)=>a.id-b.id);guardar('imp-historico',hist);
-  if(fila.length){pendentes.clear();guardar('imp-pendentes',[]);enviarPedidos(fila)}
-  atualizar();
-  if(prontos.length){sino();notificar(prontos[prontos.length-1])}
-  if(snap.metadata.fromCache)situacao('🟡 Sem internet: envia quando voltar');
-  else if(snap.metadata.hasPendingWrites)situacao('🟡 Enviando…');
-  else situacao('🟢 Aparelhos sincronizados','ok');
+  mandarFila();atualizar();mostrarSituacao();
+  if(prontos.length){sino();notificar(prontos[prontos.length-1])}else if(mudados.length)chegouPedido(mudados,'✏️ Pedido alterado');else if(novos.length)chegouPedido(novos);
 }
 const montarCardapio=lista=>{const eBeb=p=>p.c=='Bebidas';prods=[...lista.filter(p=>!eBeb(p)).map(p=>comPreco({...p,n:novoNome(p.n)})),...(bebidas||lista.filter(eBeb))].map(p=>{const n=novoNome(p.n),foto=fotos[n]||fotos[p.n];return{...p,n,foto}});guardar('imp-produtos',prods);catalogo()};
 let ultimoCard=null;
@@ -842,17 +937,28 @@ function aplicarCard(d){
 function ouvirConfig(id,chave,aplicar){
   parar.push(F.onSnapshot(F.doc(db,'config',id),s=>{
     if(s.exists())aplicar(s.data());else if(!s.metadata.fromCache)enviarConfig(chave); // cardápio e taxa: só o dono grava
-  },falhou));
+  },semRede));
 }
 // ao vivo ficam só os últimos dias; o resto vem quando o histórico pede
-const CORTE=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-8);return +d};
+const CORTE=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-3);return +d};
 window.buscarAntigos=async ini=>(await F.getDocs(F.query(F.collection(db,'pedidos'),F.where('id','>=',ini),F.where('id','<',CORTE())))).docs.map(d=>d.data());
-window.enviarAntigo=(p,antes)=>{remoto[p.id]=antes;enviarPedidos([p])};
+window.enviarAntigo=registrar;
+let primeira=false,pararPed=null,tentar=0;
+function ouvirPedidos(){
+  pararPed?.();clearTimeout(tentar);
+  pararPed=F.onSnapshot(F.query(F.collection(db,'pedidos'),F.where('id','>=',CORTE())),{includeMetadataChanges:true},receberPedidos,e=>{
+    erroPedidos=e;console.warn('pedidos',e?.code);mostrarSituacao();tentar=setTimeout(()=>ativo&&ouvirPedidos(),8000)}); // caiu: liga de novo sozinho
+}
+// voltou para a página ou a internet voltou: refaz a conexão na hora
+let saiu=0;
+const religar=async()=>{if(!ativo)return;try{await F.disableNetwork(db);await F.enableNetwork(db)}catch(e){}if(erroPedidos)ouvirPedidos();mandarFila()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saiu=Date.now();else if(Date.now()-saiu>10000)religar()});
+addEventListener('online',religar);addEventListener('offline',()=>{doCache=true;mostrarSituacao()});
 function conectar(){
-  ativo=true;chegou=false;guardar('imp-sync',true);situacao('🟡 Conectando…');
-  parar.push(F.onSnapshot(F.query(F.collection(db,'pedidos'),F.where('id','>=',CORTE())),{includeMetadataChanges:true},receberPedidos,falhou));
+  ativo=true;chegou=false;doCache=true;erroPedidos=erroEnvio=null;primeira=!ler('imp-sync',false);guardar('imp-sync',true);mostrarSituacao();
+  ouvirPedidos();
   parar.push(F.onSnapshot(F.collection(db,'fotos'),s=>{fotos=Object.fromEntries(s.docs.map(d=>[(d.id||'').startsWith('beb_'),d.data()]).sort((a,b)=>a[0]-b[0]).map(([,x])=>[x.n,x.foto])); // foto da equipe vale mais que a antiga
-    montarCardapio(ultimoCard?.lista||prods)},falhou));
+    montarCardapio(ultimoCard?.lista||prods)},semRede));
   ouvirConfig('equipe','imp-equipe',d=>{time=arrumarTime({extra:d.extra||[],off:d.off||[]});guardar('imp-equipe',time);mostrarAtendente()});
   ouvirConfig('cfg','imp-cfg',d=>{if(precos.g||ultimoCard?.taxa!=null||d.taxa===cfg.taxa)return;cfg=d;guardar('imp-cfg',cfg);f.taxa.value=cfg.taxa;totais()});
   ouvirConfig('cardapio','imp-produtos',aplicarCard);
@@ -862,7 +968,7 @@ function conectar(){
   ouvirConfig('loja','imp-loja',d=>{ctrl={fechada:!!d.fechada,folgas:d.folgas||[],esgotados:d.esgotados||[]};guardar('imp-loja',ctrl);botaoLoja();catalogo()});
 }
 function pedirLogin(){
-  tela.innerHTML=`<form id="lf"><h2>☁️ Conta da loja</h2><p>Entre uma vez neste aparelho para sincronizar os pedidos.</p><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="senha" type="password" required autocomplete="current-password"></label><p id="erroLogin" class="obs" hidden></p><button class="grande">Entrar</button><button type="button" class="sec" id="semSync">Usar só neste aparelho</button></form>`;
+  tela.innerHTML=`<form id="lf"><h2>☁️ Conta da loja</h2><p>Entre uma vez neste celular. Sem isso, os pedidos daqui <b>não aparecem nos outros</b>.</p><label>E-mail<input name="email" type="email" required autocomplete="username"></label><label>Senha<input name="senha" type="password" required autocomplete="current-password"></label><p id="erroLogin" class="obs" hidden></p><button class="grande">Entrar</button><button type="button" class="sec" id="semSync">Agora não</button></form>`;
   if(!tela.open)tela.showModal();
   $('#semSync').onclick=()=>tela.close();
   $('#lf').onsubmit=e=>{e.preventDefault();const el=$('#erroLogin');el.hidden=true;
@@ -870,6 +976,7 @@ function pedirLogin(){
       el.textContent=x.code=='auth/network-request-failed'?'Sem internet.':x.code=='auth/operation-not-allowed'?'Ative o login por e-mail e senha no Firebase.':'Não entrou. Confira e-mail e senha. ('+x.code+')'})};
 }
 window.sincronizado=()=>ativo;
+{const v=ler('imp-pendentes',[]);if(v.length){const q=lerFila(),h=ler('imp-historico',[]);for(const id of v){const p=h.find(p=>p.id==id);if(p&&!q[id])q[id]={novo:p,v:1}}guardar('imp-pend',q);guardar('imp-pendentes',[])}}
 window.contaLoja=()=>{
   dlg.close();
   if(!auth)return aviso('A sincronização não carregou. Abra pelo link publicado (GitHub) e com internet.');
@@ -880,11 +987,12 @@ window.contaLoja=()=>{
     const[app,a,fs]=await Promise.all(['app.js','auth.js','firestore.js'].map(n=>import(BASE+n)));
     A=a;F=fs;
     const loja=app.initializeApp(CONFIG);
-    db=F.initializeFirestore(loja,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+    // a fila de envio é nossa (imp-pend); assim várias abas abertas não travam umas às outras
+    db=F.getFirestore(loja);
     auth=A.getAuth(loja);
     A.onAuthStateChanged(auth,u=>{
-      parar.forEach(x=>x());parar=[];ativo=false;remoto={};
-      if(u){tela.close();conectar()}else{situacao('⚠️ Só neste aparelho: entre na conta da loja','erro');pedirLogin()}
+      parar.forEach(x=>x());parar=[];pararPed?.();pararPed=null;clearTimeout(tentar);ativo=false;remoto={};
+      if(u){tela.close();conectar()}else{mostrarSituacao();pedirLogin()}
     });
   }catch(e){situacao('⚠️ Só neste aparelho (sincronização não carregou)','erro')}
 })();
