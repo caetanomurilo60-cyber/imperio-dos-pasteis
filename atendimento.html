@@ -205,6 +205,8 @@ nav button.on{background:#f5b70024;border-color:#f5b70059}
 /* conta da mesa, acabou e impressão */
 .prod.acabou{opacity:.55}.prod.acabou::after{content:'Acabou';width:auto;padding:0 8px;background:#7f1d1d;color:#fff;font-size:.72rem}.prod.acabou span{padding-right:66px}
 .op.off{opacity:.45;text-decoration:line-through}
+.selo-pag{display:inline-block;border-radius:8px;padding:4px 10px;margin:4px 0;font-weight:800;font-size:.82rem;background:#7f1d1d;color:#fee2e2}.selo-pag.meio{background:#f5b800;color:#1a1009}.selo-pag.ok{background:#166534;color:#dcfce7}
+.pitem{display:grid;grid-template-columns:minmax(0,1fr) 46px 28px 46px;gap:8px;align-items:center;text-align:center;padding:6px 0;border-bottom:1px solid var(--borda)}.pitem span{text-align:left}.pitem small{display:block;opacity:.75}.pitem button{padding:0;min-height:44px}.pitem.quitado{opacity:.55}
 .acb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--borda)}.acb button{min-width:112px;padding:9px 12px;font-size:.88rem;background:#064e3b;color:#d1fae5;border:1px solid #10b981}.acb button[aria-pressed=true]{background:#7f1d1d;color:#fff;border-color:#ef4444}
 #btAcabou{margin-top:10px;font-size:.9rem;min-height:42px;padding:9px 14px}
 .pagto{display:grid;grid-template-columns:minmax(0,1fr) 120px 46px;gap:8px;align-items:center;margin:6px 0}.pagto button{padding:0;min-height:46px}
@@ -227,7 +229,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </head>
 <body>
 <div class="menu"><header><div class="marca"><i>👑</i><h1>Império dos Pastéis<small>Atendimento</small></h1></div><span id="nuvem" role="status">⚠️ Só neste aparelho</span></header>
-<p class="grupo">Operação</p><nav aria-label="Telas"><button onclick="ver('novo')" data-v="novo"><i>🛒</i><span class="longo">Lançar Pedido</span><span class="curto">Pedido</span></button><button onclick="ver('mesas')" data-v="mesas"><i>🪑</i><span class="longo">Mesas (M / F)</span><span class="curto">Mesas</span></button><button onclick="ver('pedidos')" data-v="pedidos"><i>🥟</i><span class="longo">Fechar Pastel</span><span class="curto">Cozinha</span><span class="n" id="cont"></span></button><button onclick="ver('fritador')" data-v="fritador"><i>🍳</i><span class="longo">Fritador</span><span class="curto">Fritador</span><span class="n" id="fritos"></span></button><button onclick="ver('entregas')" data-v="entregas"><i>🛵</i><span class="longo">Entregas</span><span class="curto">Entregas</span><span class="n" id="nent"></span></button><button onclick="ver('caixa')" data-v="caixa"><i>💰</i><span class="longo">Caixa e Prontos</span><span class="curto">Caixa</span><span class="n" id="prontos"></span></button></nav>
+<p class="grupo">Operação</p><nav aria-label="Telas"><button onclick="ver('novo')" data-v="novo"><i>🛒</i><span class="longo">Lançar Pedido</span><span class="curto">Pedido</span></button><button onclick="ver('mesas')" data-v="mesas"><i>🪑</i><span class="longo">Mesas (M / F)</span><span class="curto">Mesas</span></button><button onclick="ver('pedidos')" data-v="pedidos"><i>🥟</i><span class="longo">Fechar Pastel</span><span class="curto">Cozinha</span><span class="n" id="cont"></span></button><button onclick="ver('fritador')" data-v="fritador"><i>🍳</i><span class="longo">Fritador</span><span class="curto">Fritador</span><span class="n" id="fritos"></span></button><button onclick="ver('servir')" data-v="servir"><i>🍽️</i><span class="longo">Prontos para Mesa</span><span class="curto">Prontos</span><span class="n" id="nservir"></span></button><button onclick="ver('namesa')" data-v="namesa"><i>✅</i><span class="longo">Entregues na Mesa</span><span class="curto">Na Mesa</span><span class="n" id="nmesa"></span></button><button onclick="ver('entregas')" data-v="entregas"><i>🛵</i><span class="longo">Entregas</span><span class="curto">Entregas</span><span class="n" id="nent"></span></button><button onclick="ver('caixa')" data-v="caixa"><i>💰</i><span class="longo">Caixa e Prontos</span><span class="curto">Caixa</span><span class="n" id="prontos"></span></button></nav>
 <p class="grupo">Loja</p><div class="ctr"><button id="btLoja" onclick="controleLoja()"></button><button data-v="comanda" onclick="ver('comanda')">📋 Comanda de Ingredientes</button><button class="sec" id="btSom" onclick="alternarSom()"></button><button class="sec" onclick="historico()">📊 Histórico &amp; Planilhas</button><button class="sec" onclick="painel()">⚙️ Painel</button></div></div>
 <button id="desligado" hidden onclick="window.contaLoja?.()">⚠️ Os pedidos deste celular NÃO aparecem nos outros. Toque aqui para entrar na conta da loja.</button>
 <div class="cabec"><div><h2 id="titulo"></h2><p id="legenda"></p></div><div class="atend">👤 Atendente:<span id="atNome"></span><button type="button" id="trocar" onclick="escolherAtendente('')">Trocar atendente</button><select id="atendente" aria-label="Atendente" onchange="escolherAtendente(this.value)"></select></div></div>
@@ -272,7 +274,7 @@ const PADRAO=[
 ...['Carne','Frango','Costela','Carne seca','Queijo','Nutella'].map(n=>T(n,14,7,'Tradicionais',{mont:true})),
 T('Tudo 2 Massas',22,null,'Especiais',{d:'2 massas. '+ING}),T('Tudo 1 Massa',18,null,'Especiais',{d:'1 massa. '+ING}),
 T('Vegetariano',14,null,'Especiais',{d:'Catupiry, queijo, gueroba, pequi, azeitona, milho e cheddar.'}),T('Pizza',14,7,'Especiais',{d:'Presunto, queijo, calabresa e orégano.'}),
-...[['Coca-Cola 2 L',16],['Coca-Cola 1 L',11],['Coca-Cola lata',7],['Coca-Cola KS',7],['Refrigerante lata',6],['Refrigerante 2 L',10],['Refrigerante 1 L',8],['Suco de Laranja - Jarra 1 L',18],['Suco de Laranja - Copo 400 ml',8],['Suco 1 L',4],['Suco 1,5 L',8],['Cerveja lata palito',10],['Cerveja lata',5],['Heineken long neck',6],['Heineken long neck pequena',10],['Água com gás',8],['Água sem gás',5]].map(([n,p])=>T(n,p,null,'Bebidas'))];
+...[['Coca-Cola 2 L',16],['Coca-Cola Zero 2 L',16],['Coca-Cola 1 L',11],['Coca-Cola Zero 1 L',11],['Coca-Cola lata',7],['Coca-Cola KS',7],['Refrigerante lata',6],['Refrigerante 2 L',10],['Refrigerante 1 L',8],['Suco de Laranja - Jarra 1 L',18],['Suco de Laranja - Copo 400 ml',8],['Suco 1 L',4],['Suco 1,5 L',8],['Cerveja lata palito',10],['Cerveja lata',5],['Heineken long neck',6],['Heineken long neck pequena',10],['Água com gás',8],['Água sem gás',5]].map(([n,p])=>T(n,p,null,'Bebidas'))];
 const $=s=>document.querySelector(s),f=$('#f'),dlg=$('#dlg'),carrinhoEl=$('#carrinho');
 const R=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -321,16 +323,23 @@ function tirar(k){
 }
 function salvarTime(){gravar('imp-equipe',time);mostrarAtendente();atualizar();equipe()}
 function porFuncionario(){
-  const vivos=hist.filter(p=>!p.cancelado),vend=vivos.filter(p=>p.dia==hoje()),rec=vivos.filter(p=>p.status=='pago'&&p.pagoDia==hoje());
-  const nomes=[...new Set([...todos(),...vend.map(p=>nomeCerto(p.atendente)||'Sem nome'),...rec.map(p=>nomeCerto(p.recebedor)||'Sem nome')])];
+  const vivos=hist.filter(p=>!p.cancelado),vend=vivos.filter(p=>p.dia==hoje()),rec=vivos.flatMap(recebimentos).filter(x=>x.dia==hoje());
+  const nomes=[...new Set([...todos(),...vend.map(p=>nomeCerto(p.atendente)||'Sem nome'),...rec.map(x=>nomeCerto(x.quem)||'Sem nome')])];
   const soma=l=>R(l.reduce((s,p)=>s+p.total,0));
-  return nomes.map(n=>{const v=vend.filter(p=>(nomeCerto(p.atendente)||'Sem nome')==n),r=rec.filter(p=>(nomeCerto(p.recebedor)||'Sem nome')==n);
-    return `<div class="mesa"><b style="font-size:1.1rem">${esc(n)}</b>Vendas: ${soma(v)} (${v.length})<br>Recebeu: ${soma(r)} (${r.length})</div>`}).join('');
+  return nomes.map(n=>{const v=vend.filter(p=>(nomeCerto(p.atendente)||'Sem nome')==n),r=rec.filter(x=>(nomeCerto(x.quem)||'Sem nome')==n);
+    return `<div class="mesa"><b style="font-size:1.1rem">${esc(n)}</b>Vendas: ${soma(v)} (${v.length})<br>Recebeu: ${R(r.reduce((s,x)=>s+cent(x.v),0)/100)} (${r.length})</div>`}).join('');
 }
 const hoje=()=>new Date().toLocaleDateString('pt-BR');
 const abrir=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
 
-function catalogo(){
+// Coca-Colas sempre juntas no começo das bebidas: 2 L, 1 L, lata, KS (a Zero logo depois da comum)
+function ordemBebida(p){
+  if(pastel(p))return 0;
+  if(!/^coca/i.test(p.n))return 100;
+  const t=/2 ?l/i.test(p.n)?1:/1 ?l/i.test(p.n)?2:/lata/i.test(p.n)?3:4;
+  return t*2+(/zero/i.test(p.n)?1:0);
+}
+function catalogo(){prods.sort((x,y)=>ordemBebida(x)-ordemBebida(y));
   const fora=(ctrl.esgotados||[]).length;$('#btAcabou').textContent=fora?`🚫 Acabou (${fora})`:'🚫 Marcar o que acabou';
   const cats=['Todos',...new Set(prods.map(p=>p.c))];if(!cats.includes(aba))aba='Todos';
   $('#abas').innerHTML=cats.map((c,i)=>`<button class="${c==aba?'':'sec'}" data-i="${i}">${esc(c)}</button>`).join('');
@@ -455,6 +464,7 @@ let edicao=null;
 function editarPedido(id){
   hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);
   if(!p||p.cancelado||p.status!='preparo'){atualizar();return aviso('Este pedido já saiu da cozinha. Se precisar mudar, toque antes em "Voltar à Cozinha".')}
+  if(recebido(p))return aviso('Este pedido já tem pagamento registrado. Para mudar os produtos, desfaça o recebimento no Caixa ou faça um pedido novo.');
   // guarda o pedido que alguém já estava montando
   const guardado=edicao?edicao.guardado:{cart,campos:Object.fromEntries(new FormData(f))};
   edicao={id,n:p.n,quem:quemE(p),antes:JSON.parse(JSON.stringify(p.itens||[])),guardado,volta:edicao?edicao.volta:tela};
@@ -492,29 +502,29 @@ let periodo=1;
 const data=d=>{const[a,b,c]=d.split('/');return new Date(c,b-1,a)};
 function noPeriodo(){
   const ini=inicioPeriodo(),h=ler('imp-historico',hist),tem=new Set(h.map(p=>p.id));
-  return [...antigos.filter(p=>!tem.has(p.id)),...h].sort((a,b)=>a.id-b.id).filter(p=>!periodo||data(p.pagoDia||p.dia)>=ini).reverse();
+  return [...antigos.filter(p=>!tem.has(p.id)),...h].sort((a,b)=>a.id-b.id).filter(p=>!periodo||data(p.pagoDia||recebimentos(p).at(-1)?.dia||p.dia)>=ini).reverse();
 }
 function historico(jaBuscou){
   if(jaBuscou!==true&&(!periodo||periodo>1)&&window.sincronizado?.()&&inicioPeriodo()<antigosDesde&&!buscando)trazerAntigos();
-  hist=ler('imp-historico',hist);const l=noPeriodo(),pg=l.filter(p=>!p.cancelado&&p.status=='pago'),tot=pg.reduce((s,p)=>s+p.total,0),q={};
+  hist=ler('imp-historico',hist);const l=noPeriodo(),pg=l.filter(p=>!p.cancelado&&p.status=='pago'),ini=inicioPeriodo(),entrou=l.filter(p=>!p.cancelado).flatMap(recebimentos).filter(x=>!periodo||data(x.dia)>=ini),somaRec=a=>a.reduce((s,x)=>s+cent(x.v),0)/100,tot=somaRec(entrou),q={};
   pg.forEach(p=>(p.itens||[]).forEach(i=>{const k=i.sabores||i.nome;q[k]=(q[k]||0)+i.q}));
   const card=(a,b)=>`<div class="mesa">${a}<b style="font-size:1.2rem">${b}</b></div>`;
   abrir(`<h2>Histórico &amp; Planilhas</h2><label>Período<select id="periodo" onchange="periodo=+this.value;historico()">${[[1,'Hoje'],[7,'Últimos 7 dias'],[30,'Últimos 30 dias'],[0,'Tudo']].map(([v,n])=>`<option value="${v}" ${v==periodo?'selected':''}>${n}</option>`).join('')}</select></label>${buscando?'<p class="obs">⏳ Buscando os pedidos antigos… os valores ainda vão mudar.</p>':antigosErro&&(!periodo||periodo>1)?'<p class="obs">⚠️ Não consegui buscar os pedidos antigos. Confira a internet e abra o histórico de novo.</p>':''}
-  <div class="cards">${card('Recebido',R(tot))}${card('Pedidos pagos',pg.length)}${card('Ticket médio',R(pg.length?tot/pg.length:0))}${['Pix','Cartão','Dinheiro'].map(x=>card(x,R(pg.reduce((s,p)=>s+valorPag(p,x),0)))).join('')}</div>
+  <div class="cards">${card('Recebido',R(tot))}${card('Pedidos pagos',pg.length)}${card('Ticket médio',R(pg.length?pg.reduce((s,p)=>s+p.total,0)/pg.length:0))}${['Pix','Cartão','Dinheiro'].map(x=>card(x,R(somaRec(entrou.filter(y=>y.m==x))))).join('')}</div>
   <h2>Mais vendidos</h2>${Object.entries(q).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([n,v])=>`<div class="linha"><span>${esc(n)}</span><b>${v}</b></div>`).join('')||'<p>Sem vendas no período.</p>'}
   <div class="acoes"><button onclick="baixarPlanilha()">⬇️ Baixar planilha</button><button onclick="copiarPlanilha(this)">Copiar planilha</button></div>
-  <h2>Pedidos</h2>${l.map(p=>`<div class="item" style="opacity:${p.cancelado?.5:1}">${esc(p.txt.split('\n').filter(x=>!['*IMPERATRIZ*','*IMPÉRIO DOS PASTÉIS*'].includes(x)).slice(0,2).join(' · ').replace(/\*/g,''))}<br>${p.cancelado?'':etiqueta(p.status)}<br><small>${esc(p.consumo||'')}</small><br><small>Anotou: ${esc(p.atendente||'Sem nome')} · Recebeu: ${esc(p.recebedor||'—')}</small><div class="linha"><b>${R(p.total)}</b><span><button onclick="resumo(${p.id})">Abrir</button> <button class="sec" onclick="cancelar(${p.id})">${p.cancelado?'Restaurar':'Cancelar'}</button></span></div></div>`).join('')||'<p>Nenhum pedido.</p>'}<button class="sec" onclick="dlg.close()">Fechar</button>`);
+  <h2>Pedidos</h2>${l.map(p=>`<div class="item" style="opacity:${p.cancelado?.5:1}">${esc(p.txt.split('\n').filter(x=>!['*IMPERATRIZ*','*IMPÉRIO DOS PASTÉIS*'].includes(x)).slice(0,2).join(' · ').replace(/\*/g,''))}<br>${p.cancelado?'':etiqueta(p.status)+seloPag(p)}<br><small>${esc(p.consumo||'')}</small><br><small>Anotou: ${esc(p.atendente||'Sem nome')} · Recebeu: ${esc(p.recebedor||'—')}</small><div class="linha"><b>${R(p.total)}</b><span><button onclick="resumo(${p.id})">Abrir</button> <button class="sec" onclick="cancelar(${p.id})">${p.cancelado?'Restaurar':'Cancelar'}</button></span></div></div>`).join('')||'<p>Nenhum pedido.</p>'}<button class="sec" onclick="dlg.close()">Fechar</button>`);
 }
 function linhas(){
   const limpa=v=>{v=String(v??'').replace(/[\t\r\n;"]+/g,' ');return /^[=+\-@]/.test(v)?"'"+v:v};
-  return [['Império dos Pastéis - Vendas'],['Data','Hora','Atendimento','Mesa ou cliente','Itens','Pagamento','Situação','Total','Anotado por','Recebido por','Entrou no fritador','Ficou pronto','Consumo','Telefone','Endereço','Taxa de entrega','Pagamento combinado','Troco para'],...noPeriodo().map(p=>[p.dia,p.hora,p.tipo,p.tipo=='Mesa'?p.mesa:p.cliente,(p.itens||[]).map(i=>i.q+'x '+i.nome+(i.det.length?' '+i.det.join(' / '):'')).join(' | '),p.status=='pago'?p.pag:'',p.cancelado?'Cancelado':ETAPA[p.status]||p.status,p.total.toFixed(2).replace('.',','),p.atendente||'',p.recebedor||'',p.fritouEm||'',p.prontoEm||'',p.consumo||'',...(e=>[e.fone||'',e.end?e.end+(e.ref?' ('+e.ref+')':''):'',e.taxa!=null?e.taxa.toFixed(2).replace('.',','):'',e.pag||'',e.para?e.para.toFixed(2).replace('.',','):''])(p.entrega||{})])].map(l=>l.map(limpa));
+  return [['Império dos Pastéis - Vendas'],['Data','Hora','Atendimento','Mesa ou cliente','Itens','Pagamento','Situação','Total','Anotado por','Recebido por','Entrou no fritador','Ficou pronto','Consumo','Telefone','Endereço','Taxa de entrega','Pagamento combinado','Troco para','Situação do pagamento','Valor recebido','Saldo','Recebimentos'],...noPeriodo().map(p=>[p.dia,p.hora,p.tipo,p.tipo=='Mesa'?p.mesa:p.cliente,(p.itens||[]).map(i=>i.q+'x '+i.nome+(i.det.length?' '+i.det.join(' / '):'')).join(' | '),p.status=='pago'?p.pag:'',p.cancelado?'Cancelado':ETAPA[p.status]||p.status,p.total.toFixed(2).replace('.',','),p.atendente||'',p.recebedor||'',p.fritouEm||'',p.prontoEm||'',p.consumo||'',...(e=>[e.fone||'',e.end?e.end+(e.ref?' ('+e.ref+')':''):'',e.taxa!=null?e.taxa.toFixed(2).replace('.',','):'',e.pag||'',e.para?e.para.toFixed(2).replace('.',','):''])(p.entrega||{}),situacaoPag(p),dinheiro(recebido(p)),dinheiro(saldo(p)),recebimentos(p).map(x=>`${x.dia} ${x.hora} ${x.m} ${dinheiro(cent(x.v))} ${x.quem||''}`).join(' | ')])].map(l=>l.map(limpa));
 }
 function baixarPlanilha(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+linhas().map(l=>l.join(';')).join('\r\n')],{type:'text/csv'}));a.download='vendas-imperio-dos-pasteis.csv';a.click();
 }
 function copiarPlanilha(b){navigator.clipboard.writeText(linhas().map(l=>l.join('\t')).join('\n')).then(()=>b.textContent='Copiada ✓',()=>aviso('Não consegui copiar.'))}
 function cancelar(id){
-  const velho=!hist.some(x=>x.id==id),p=achar(id),antes=JSON.parse(JSON.stringify(p));p.cancelado=!p.cancelado;
+  const velho=!hist.some(x=>x.id==id),p=achar(id),antes=JSON.parse(JSON.stringify(p));if(!p.cancelado&&p.status!='pago'&&recebido(p))return aviso('Este pedido já tem pagamento parcial. Desfaça o recebimento antes de cancelar.');p.cancelado=!p.cancelado;
   velho?window.enviarAntigo?.(p,antes):gravar('imp-historico',hist);atualizar();historico(true)}
 function painel(){
   abrir(`<h2>Painel</h2><button class="sec" onclick="window.contaLoja?.()">☁️ Entrar / sair da conta da loja</button><button class="sec" onclick="equipe()">👥 Equipe / Funcionários</button><label class="op"><input type="checkbox" ${acesa?'checked':''} onchange="mudarAcesa(this.checked)">Manter a tela acesa</label>
@@ -592,7 +602,7 @@ setInterval(botaoLoja,60000);
 
 // Mesas, pedidos e caixa
 let tela='novo';
-const TITULOS={comanda:['Comanda de Ingredientes','Fim do expediente: marque o que falta e envie para o dono'],novo:['Lançar Pedido','Toque nos produtos para montar o pedido'],mesas:['Mesas','Toque na mesa para abrir ou lançar pedido'],pedidos:['Fechar Pastel','Por ordem de chegada: monte e envie para o fritador'],fritador:['Fritador','Pastéis na fritadeira'],entregas:['Entregas','Pedidos de delivery em andamento'],caixa:['Caixa e Prontos','Receber pedidos e conferir o dia']};
+const TITULOS={comanda:['Comanda de Ingredientes','Fim do expediente: marque o que falta e envie para o dono'],novo:['Lançar Pedido','Toque nos produtos para montar o pedido'],mesas:['Mesas','Toque na mesa para abrir ou lançar pedido'],pedidos:['Fechar Pastel','Por ordem de chegada: monte e envie para o fritador'],fritador:['Fritador','Pastéis na fritadeira'],entregas:['Entregas','Pedidos de delivery em andamento'],servir:['Prontos para Entregar','Leve o pedido à mesa do cliente'],namesa:['Entregues na Mesa','Já entregues, aguardando pagamento no Caixa'],caixa:['Caixa e Prontos','Receber pedidos e conferir o dia']};
 const ETAPA={preparo:'Na Cozinha (Montando)',fritando:'Com o Fritador',pronto:'Pronto',saiu:'Saiu para Entrega',pago:'Pago'};
 const aberto=p=>!p.cancelado&&['preparo','fritando','pronto','saiu'].includes(p.status);
 const etiqueta=st=>`<span class="tag tag-${st}">${ETAPA[st]}</span>`;
@@ -609,7 +619,7 @@ function passo(p){
   if(p.status=='preparo')return pasteis(p).length?`<button class="grande" onclick="mudar(${p.id},'fritando')">🍳 Enviar para o Fritador</button>`:`<button class="grande" onclick="mudar(${p.id},'pronto')">✅ Pronto (sem fritura)</button>`;
   if(p.status=='fritando')return `<button class="grande verde" onclick="mudar(${p.id},'pronto')">✅ Pastel Frito / Pronto para Entrega</button>`;
   if(p.tipo=='Entrega'&&p.status=='pronto')return `<button class="grande" onclick="mudar(${p.id},'saiu')">🛵 Saiu para Entrega</button>`;
-  if(p.status=='saiu')return `<button class="grande verde" onclick="receber(${p.id})">✅ Entregue / Pago</button>`;
+  if(p.status=='saiu')return `<button class="grande verde" onclick="receber(${p.id})">✅ Entregue / Receber</button>`;
   return '';
 }
 // cartões da cozinha: destino colorido, tempo de espera e resumo do que montar
@@ -627,20 +637,32 @@ function entregaCard(p){
   const e=p.entrega||{},zap=(e.fone||'').replace(/\D/g,'');
   return `<div class="ticket ${p.status=='pronto'?'pronto':'ocupada'}">${etiqueta(p.status)}${topo(p)}
   <p>📞 <b>${esc(e.fone||'—')}</b><br>📍 ${esc(e.end||'—')}${e.ref?`<br>🔎 ${esc(e.ref)}`:''}</p>${itensHtml(p.itens||[])}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}
-  <p class="cobrar">A cobrar: <b>${R(p.total)}</b><br>${esc(e.pag||'')}${e.para?` · troco para ${R(e.para)}: <b>levar ${R(e.troco)}</b>`:''}</p>
+  ${seloPag(p)}<p class="cobrar">A cobrar: <b>${R(saldo(p)/100)}</b><br>${esc(e.pag||'')}${e.para?` · troco para ${R(e.para)}: <b>levar ${R(e.troco)}</b>`:''}</p>
   ${p.status=='pronto'||p.status=='saiu'?passo(p):''}<div class="acoes">${p.status=='saiu'?`<button class="sec" onclick="mudar(${p.id},'pronto')">↩️ Ainda não saiu</button>`:''}
   ${zap.length>=10?`<a class="zap" target="_blank" rel="noopener" href="https://wa.me/${zap.length>11?zap:'55'+zap}">💬 WhatsApp do cliente</a>`:''}<button class="sec" onclick="resumo(${p.id})">Copiar pedido</button></div></div>`;
 }
 function fritador(p,k){
   return `<div class="ticket ocupada${k?'':' primeiro'}">${fila(p,k)}${topo(p,` · 🍳 fritando desde ${p.fritouEm||'—'}`)}${selo(p)}${itensHtml(pasteis(p))}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}${passo(p)}<button class="sec" onclick="mudar(${p.id},'preparo')">↩️ Voltar à Cozinha</button></div>`;
 }
+// pedido pronto no balcão: o atendente leva até a mesa (o pagamento continua no Caixa)
+function cartaoServir(p){
+  return `<div class="ticket pronto">${etiqueta(p.status)}${topo(p,` · ✅ pronto às ${p.prontoEm||'—'}`)}${selo(p)}${itensHtml(p.itens||[])}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}<button class="grande verde" onclick="servir(${p.id},true)">${p.tipo=='Mesa'&&p.consumo!='Para Levar'?'🍽️ Entregue na mesa':'🛍️ Entregue ao cliente'}</button></div>`;
+}
+function cartaoNaMesa(p){
+  return `<div class="ticket pronto">${topo(p,` · entregue às ${p.servidoEm}`)}${selo(p)}${itensHtml(p.itens||[])}${seloPag(p)}<p class="cobrar">A receber: <b>${R(saldo(p)/100)}</b></p><button class="grande verde" onclick="receber(${p.id})">💰 Receber no Caixa</button><button class="sec" onclick="servir(${p.id},false)">↩️ Não foi entregue</button></div>`;
+}
+function servir(id,sim){
+  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);
+  if(p&&p.status=='pronto'){if(sim)p.servidoEm=horaAgora();else delete p.servidoEm;gravar('imp-historico',hist)}
+  atualizar();
+}
 function ver(v){tela=v;$('#tela').hidden=v!='novo';$('#vista').hidden=v=='novo';$('#ir').style.visibility=v=='novo'?'':'hidden';scrollTo(0,0);atualizar()}
 function ticket(p){
   const volta={fritando:['preparo','↩️ Voltar à Cozinha'],pronto:pasteis(p).length?['fritando','↩️ Voltar ao Fritador']:['preparo','↩️ Voltar à Cozinha'],saiu:['pronto','↩️ Ainda não saiu']}[p.status];
-  return `<div class="ticket ${p.status=='pronto'?'pronto':'ocupada'}">${etiqueta(p.status)}<pre>${esc(p.txt)}</pre>${passo(p)}<div class="acoes">
+  return `<div class="ticket ${p.status=='pronto'?'pronto':'ocupada'}">${etiqueta(p.status)}${seloPag(p)}<pre>${esc(p.txt)}</pre>${passo(p)}<div class="acoes">
   ${p.status=='preparo'?`<button class="sec" onclick="editarPedido(${p.id})">✏️ Editar pedido</button>`:''}
   ${volta?`<button class="sec" onclick="mudar(${p.id},'${volta[0]}')">${volta[1]}</button>`:''}
-  ${p.status=='pronto'&&p.tipo!='Entrega'?`<button onclick="receber(${p.id})">Receber ${R(p.total)}</button>`:''}<button class="sec" onclick="resumo(${p.id})">Imprimir / WhatsApp</button></div></div>`;
+  ${p.status=='pronto'&&p.tipo!='Entrega'?`<button onclick="receber(${p.id})">Receber ${R(saldo(p)/100)}</button>`:''}<button class="sec" onclick="resumo(${p.id})">Imprimir / WhatsApp</button></div></div>`;
 }
 function cozinha(p,k){
   return `<div class="ticket ocupada${k?'':' primeiro'}">${fila(p,k)}${topo(p)}${selo(p)}${seloEdicao(p)}${itensHtml(p.itens||[])}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}${passo(p)}<div class="acoes" style="margin-top:8px"><button class="sec" style="flex:1" onclick="editarPedido(${p.id})">✏️ Editar pedido</button><button class="sec" style="flex:1" onclick="imprimirPedido(${p.id})">🖨️ Imprimir</button></div></div>`;
@@ -654,15 +676,19 @@ function atualizar(){
   if(tela=='mesas'){
     v.innerHTML=['M','F'].map(z=>`<h2>Mesas ${z}</h2><div class="cards">${Array.from({length:8},(_,i)=>{
       const n=z+(i+1),l=ab.filter(p=>p.mesa==n),st=!l.length?'livre':l.every(p=>p.status=='pronto')?'pronto':'ocupada';
-      return `<button class="mesa ${st}" onclick="abrirMesa('${n}')"><b>${n}</b>${st=='livre'?'Livre':[...new Set(l.map(p=>p.status))].map(etiqueta).join(' ')}<br>${l.length?R(l.reduce((s,p)=>s+p.total,0)):''}${l.length?`<br><small><b style="font-size:.85rem">${esc([...new Set(l.map(p=>p.consumo).filter(Boolean))].map(c=>c=='Para Levar'?'🛍️ Para Levar':'🍽️ Comer no Local').join(' · '))}</b></small>`:''}${l.length?`<br><small>👤 ${esc([...new Set(l.map(p=>p.atendente||'Sem nome'))].join(', '))}</small>`:''}</button>`}).join('')}</div>`).join('')+`<h2>Pedidos em andamento</h2><div class="cards largo">${ab.map(ticket).join('')||'<p>Nenhum pedido em andamento.</p>'}</div>`;
+      return `<button class="mesa ${st}" onclick="abrirMesa('${n}')"><b>${n}</b>${st=='livre'?'Livre':[...new Set(l.map(p=>p.status))].map(etiqueta).join(' ')}<br>${l.length?R(l.reduce((s,p)=>s+saldo(p),0)/100):''}${l.length?`<br><small><b style="font-size:.85rem">${esc([...new Set(l.map(p=>p.consumo).filter(Boolean))].map(c=>c=='Para Levar'?'🛍️ Para Levar':'🍽️ Comer no Local').join(' · '))}</b></small>`:''}${l.length?`<br><small>👤 ${esc([...new Set(l.map(p=>p.atendente||'Sem nome'))].join(', '))}</small>`:''}</button>`}).join('')}</div>`).join('')+`<h2>Pedidos em andamento</h2><div class="cards largo">${ab.map(ticket).join('')||'<p>Nenhum pedido em andamento.</p>'}</div>`;
   }
   if(tela=='comanda'&&!$('#cmd'))telaComanda(); // não redesenha enquanto alguém digita
+  const aServir=ab.filter(p=>p.status=='pronto'&&p.tipo!='Entrega'&&!p.servidoEm).sort((a,b)=>String(a.prontoEm).localeCompare(String(b.prontoEm)));$('#nservir').textContent=aServir.length||'';
+  if(tela=='servir')v.innerHTML=`<div class="cards largo">${aServir.map(cartaoServir).join('')||'<p>Nenhum pedido para entregar.</p>'}</div>`;
+  const naMesa=np.filter(p=>p.servidoEm);$('#nmesa').textContent=$('#prontos').textContent=naMesa.length||'';
+  if(tela=='namesa')v.innerHTML=`<div class="cards largo">${naMesa.map(cartaoNaMesa).join('')||'<p>Nenhum pedido entregue aguardando pagamento.</p>'}</div>`;
   if(tela=='entregas')v.innerHTML=`<div class="cards largo">${ne.map(entregaCard).join('')||'<p>Nenhuma entrega em andamento.</p>'}</div>`;
   if(tela=='fritador')v.innerHTML=`${lote(nf,'🍳 Fritar agora (total)')}<div class="cards largo">${nf.map(fritador).join('')||'<p>Nada para fritar.</p>'}</div>`;
   if(tela=='pedidos')v.innerHTML=`${lote(nc,'🥟 Montar agora (total)')}<div class="cards largo">${nc.map(cozinha).join('')||'<p>Nenhum pastel para fazer.</p>'}</div>`;
   if(tela=='caixa'){
-    const contas=[...new Set(np.filter(p=>p.mesa).map(p=>p.mesa))].sort(),pagos=hist.filter(p=>!p.cancelado&&p.status=='pago'&&p.pagoDia==hoje()),soma=l=>R(l.reduce((s,p)=>s+p.total,0));
-    v.innerHTML=`<h2>Caixa de hoje</h2><div class="cards">${['Pix','Cartão','Dinheiro'].map(x=>`<div class="mesa">${x}<b>${R(pagos.reduce((s,p)=>s+valorPag(p,x),0))}</b></div>`).join('')}<div class="mesa pronto">Total recebido<b>${soma(pagos)}</b>${pagos.length} pedido(s)</div><div class="mesa ocupada">A receber<b>${soma(ab)}</b>${ab.length} aberto(s)</div></div><h2>Por funcionário (hoje)</h2><div class="cards">${porFuncionario()}</div><button class="sec" onclick="equipe()">👥 Equipe / Funcionários</button>${contas.length?`<h2>Contas de mesa</h2><div class="cards">${contas.map(n=>{const l=prontosDa(n);return `<button class="mesa pronto" onclick="fecharConta('${n}')"><b>${n}</b>${R(l.reduce((s,p)=>s+p.total,0))}<br><small>${l.length} ${l.length==1?'pedido':'pedidos'} · Fechar conta</small></button>`}).join('')}</div>`:''}<h2>Prontos para receber</h2><div class="cards largo">${np.map(ticket).join('')||'<p>Nenhum pedido pronto.</p>'}</div><h2>Comprovantes de hoje</h2>${[...pagos].sort((a,b)=>b.id-a.id).map(p=>`<div class="acb"><span>#${p.n||''} · ${esc(quemE(p))} · <b>${R(p.total)}</b><br><small>${esc(p.pag||'')}</small></span><button onclick="comprovante(${p.id})">🧾 Comprovante</button></div>`).join('')||'<p>Os pedidos recebidos hoje aparecem aqui.</p>'}`;
+    const contas=[...new Set(naMesa.filter(p=>p.mesa).map(p=>p.mesa))].sort(),pagos=hist.filter(p=>!p.cancelado&&p.status=='pago'&&p.pagoDia==hoje()),soma=l=>R(l.reduce((s,p)=>s+p.total,0)),entrou=hist.filter(p=>!p.cancelado).flatMap(recebimentos).filter(x=>x.dia==hoje()),somaRec=l=>R(l.reduce((s,x)=>s+cent(x.v),0)/100);
+    v.innerHTML=`<h2>Caixa de hoje</h2><div class="cards">${['Pix','Cartão','Dinheiro'].map(x=>`<div class="mesa">${x}<b>${somaRec(entrou.filter(y=>y.m==x))}</b></div>`).join('')}<div class="mesa pronto">Total recebido<b>${somaRec(entrou)}</b>${pagos.length} pedido(s) pago(s)</div><div class="mesa ocupada">A receber<b>${R(ab.reduce((s,p)=>s+saldo(p),0)/100)}</b>${ab.length} aberto(s)</div></div><h2>Por funcionário (hoje)</h2><div class="cards">${porFuncionario()}</div><button class="sec" onclick="equipe()">👥 Equipe / Funcionários</button>${contas.length?`<h2>Contas de mesa</h2><div class="cards">${contas.map(n=>{const l=prontosDa(n);return `<button class="mesa pronto" onclick="fecharConta('${n}')"><b>${n}</b>${R(l.reduce((s,p)=>s+saldo(p),0)/100)}<br><small>${l.length} ${l.length==1?'pedido':'pedidos'} · Fechar conta</small></button>`}).join('')}</div>`:''}<h2>Entregues, falta receber</h2><div class="cards largo">${naMesa.map(ticket).join('')||'<p>Nenhum pedido aguardando pagamento.</p>'}</div><h2>Comprovantes de hoje</h2>${[...pagos].sort((a,b)=>b.id-a.id).map(p=>`<div class="acb"><span>#${p.n||''} · ${esc(quemE(p))} · <b>${R(p.total)}</b><br><small>${esc(p.pag||'')}</small></span><button onclick="comprovante(${p.id})">🧾 Comprovante</button></div>`).join('')||'<p>Os pedidos recebidos hoje aparecem aqui.</p>'}`;
   }
   tempos();
 }
@@ -671,7 +697,7 @@ function textoComprovante(p){
   const taxaE=p.entrega?.taxa;
   return ['IMPÉRIO DOS PASTÉIS','Iporá - GO','COMPROVANTE DE PEDIDO','--- NÃO É DOCUMENTO FISCAL ---','',`Pedido #${p.n||''} - ${p.dia} ${p.hora||''}`,quemE(p),'',
     ...(p.itens||[]).flatMap(i=>[`${i.q}x ${i.nome} - ${R(i.v*i.q)}`,...i.det.map(d=>'   '+d)]),'',
-    ...(taxaE?[`Taxa de entrega: ${R(taxaE)}`]:[]),`TOTAL: ${R(p.total)}`,`Pagamento: ${p.pag||''}`,`Recebido por: ${p.recebedor||''}`,`Pago em: ${p.pagoDia||''}`,'','Obrigado pela preferência!'].join('\n');
+    ...(taxaE?[`Taxa de entrega: ${R(taxaE)}`]:[]),`TOTAL: ${R(p.total)}`,`Situação: ${situacaoPag(p)}`,...recebimentos(p).flatMap(x=>[`${x.dia} ${x.hora} ${x.m}: ${R(x.v)} (${x.quem||''})`,...(x.desc?['   '+x.desc]:[])]),...(p.status=='pago'?[]:[`Recebido: ${R(recebido(p)/100)}`,`FALTA: ${R(saldo(p)/100)}`]),'','Obrigado pela preferência!'].join('\n');
 }
 function comprovante(id){
   const p=achar(id);
@@ -778,37 +804,37 @@ let conta=null;
 function fecharConta(n){
   hist=ler('imp-historico',hist);const l=prontosDa(n);
   if(!l.length)return aviso('Nenhum pedido desta mesa está pronto ainda.');
-  conta={n,ids:l.map(p=>p.id),total:l.reduce((s,p)=>s+cent(p.total),0),pessoas:1,pags:[],quem:atual};telaConta();
+  conta={n,ids:l.map(p=>p.id),total:l.reduce((s,p)=>s+saldo(p),0),pessoas:1,pags:[],quem:atual};telaConta();
 }
 const faltaConta=()=>conta.total-conta.pags.reduce((s,x)=>s+x.v,0);
 const parteConta=()=>Math.round(faltaConta()/Math.max(1,conta.pessoas-conta.pags.length));
-const textoConta=()=>['IMPÉRIO DOS PASTÉIS',`CONTA - MESA ${conta.n}`,`${hoje()} ${horaAgora()}`,'',...conta.ids.map(achar).flatMap(p=>(p.itens||[]).flatMap(i=>[`${i.q}x ${i.nome} - ${R(i.v*i.q)}`,...i.det.filter(d=>/^\* /.test(d)).map(d=>'   '+d.slice(2))])),'',`TOTAL: ${R(conta.total/100)}`,...(conta.pessoas>1?[`${conta.pessoas} pessoas: ${R(conta.total/100/conta.pessoas)} cada`]:[])].join('\n');
+const textoConta=()=>['IMPÉRIO DOS PASTÉIS',`CONTA - MESA ${conta.n}`,`${hoje()} ${horaAgora()}`,'',...conta.ids.map(achar).flatMap(p=>(p.itens||[]).flatMap(i=>[`${i.q}x ${i.nome} - ${R(i.v*i.q)}`,...i.det.filter(d=>/^\* /.test(d)).map(d=>'   '+d.slice(2))])),'',...(conta.ids.map(achar).some(recebido)?[`Já recebido: ${R(conta.ids.map(achar).reduce((s,p)=>s+recebido(p),0)/100)}`]:[]),`${conta.ids.map(achar).some(recebido)?'FALTA':'TOTAL'}: ${R(conta.total/100)}`,...(conta.pessoas>1?[`${conta.pessoas} pessoas: ${R(conta.total/100/conta.pessoas)} cada`]:[])].join('\n');
 function telaConta(){
   const l=conta.ids.map(achar),falta=faltaConta(),esperando=hist.filter(p=>aberto(p)&&p.mesa==conta.n&&p.status!='pronto').length;
   abrir(`<h2>💰 Conta da Mesa ${conta.n}</h2>${esperando?`<p class="obs">⚠️ ${esperando==1?'1 pedido desta mesa ainda não está pronto e não entrou':esperando+' pedidos desta mesa ainda não estão prontos e não entraram'} nesta conta.</p>`:''}
   ${l.map(p=>`<div class="item"><small>Pedido #${p.n||''} · ${p.hora||''}</small>${(p.itens||[]).map(i=>`<div class="linha"><span>${i.q}x ${comTipo(i.sabores||i.nome)}</span><b>${R(i.v*i.q)}</b></div>`).join('')}</div>`).join('')}
-  <div class="linha"><b>Total</b><span class="total">${R(conta.total/100)}</span></div>
+  ${l.some(recebido)?`<div class="linha"><span>Já recebido</span><b>${R(l.reduce((s,p)=>s+recebido(p),0)/100)}</b></div>`:''}<div class="linha"><b>${l.some(recebido)?'Falta receber':'Total'}</b><span class="total">${R(conta.total/100)}</span></div>
   <div class="pess"><span>Dividir em</span><button type="button" class="sec" aria-label="Menos pessoas" onclick="pessoasConta(-1)">−</button><b>${conta.pessoas}</b><button type="button" class="sec" aria-label="Mais pessoas" onclick="pessoasConta(1)">+</button><span>${conta.pessoas>1?'pessoas · <b>'+R(conta.total/100/conta.pessoas)+'</b> cada':'pessoa'}</span></div>
   ${conta.pags.map((x,k)=>`<div class="pagto"><span>✅ ${k+1}º: ${x.m}</span><input inputmode="decimal" aria-label="Valor do ${k+1}º pagamento" value="${(x.v/100).toFixed(2).replace('.',',')}" onchange="valorConta(${k},this.value)"><button type="button" class="sec" aria-label="Tirar pagamento" onclick="conta.pags.splice(${k},1);telaConta()">✕</button></div>`).join('')}
   ${falta?`<p>${conta.pags.length?'Falta <b>'+R(falta/100)+'</b>. ':''}Como ${conta.pessoas>1?'a '+(conta.pags.length+1)+'ª pessoa pagou':'o cliente pagou'}?</p><div class="metodos">${METODOS.map(m=>`<button type="button" onclick="conta.pags.push({m:'${m}',v:parteConta()});telaConta()">${m}<small>${R(parteConta()/100)}</small></button>`).join('')}</div>`:''}
   <label>Recebido por:<select id="receb" onchange="conta.quem=this.value">${opcoes(conta.quem)}</select></label><p id="falta" class="obs" hidden>Escolha quem recebeu.</p>
   <button class="grande verde" ${falta?'disabled':''} onclick="confirmarConta()">${falta?'Falta '+R(falta/100):'✅ Fechar conta'}</button>
+  ${falta&&conta.pags.length?`<button class="grande" onclick="confirmarConta(true)">💾 Salvar pagamento parcial</button>`:''}
+  <p>Para cobrar produtos separados:</p>${l.map(p=>`<button type="button" class="sec" onclick="receber(${p.id})">Pedido #${p.n||''} · falta ${R(saldo(p)/100)}</button>`).join(' ')}
   <div class="linha" style="margin-top:10px"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button type="button" class="sec" onclick="imprimir(textoConta())">🖨️ Imprimir conta</button></div>`);
 }
 function pessoasConta(d){conta.pessoas=Math.min(30,Math.max(1,conta.pessoas+d));telaConta()}
 function valorConta(k,t){const x=conta.pags[k],max=faltaConta()+x.v,v=cent(parseFloat(String(t).replace(/\./g,t.includes(',')?'':'.').replace(',','.'))||0);if(v<=0)conta.pags.splice(k,1);else x.v=Math.min(v,max);telaConta()}
-function confirmarConta(){
+function confirmarConta(parcial){
   const quem=$('#receb').value;if(!quem){$('#falta').hidden=false;return}
-  if(faltaConta())return;
+  if(faltaConta()&&!parcial)return;
   hist=ler('imp-historico',hist);const l=conta.ids.map(id=>hist.find(p=>p.id==id));
-  if(l.some(p=>!p||!aberto(p)||p.status!='pronto')||l.reduce((s,p)=>s+cent(p.total),0)!=conta.total){dlg.close();atualizar();return aviso('Esta conta mudou em outro aparelho. Abra a mesa de novo e confira.')}
-  const saldo=METODOS.map(m=>[m,conta.pags.filter(x=>x.m==m).reduce((s,x)=>s+x.v,0)]).filter(x=>x[1]);
+  if(l.some(p=>!p||!aberto(p)||p.status!='pronto')||l.reduce((s,p)=>s+saldo(p),0)!=conta.total){dlg.close();atualizar();return aviso('Esta conta mudou em outro aparelho. Abra a mesa de novo e confira.')}
+  const sobra=METODOS.map(m=>[m,conta.pags.filter(x=>x.m==m).reduce((s,x)=>s+x.v,0)]).filter(x=>x[1]);
   for(const p of l){ // reparte os pagamentos entre os pedidos para o caixa bater por forma de pagamento
-    let r=cent(p.total);const pags={};
-    for(const s of saldo){const v=Math.min(r,s[1]);if(v){pags[s[0]]=v/100;s[1]-=v;r-=v}}
-    const ms=Object.keys(pags),pag=ms.length<2?ms[0]||conta.pags[0]?.m||'Pix':ms.map(m=>`${m} ${R(pags[m])}`).join(' + ');
-    p.txt=p.txt.replace(/\n(Pagamento|Recebido por):.*$/gm,'')+'\nPagamento: '+pag+'\nRecebido por: '+quem;
-    Object.assign(p,{pag,recebedor:quem,status:'pago',pagoDia:hoje()});if(ms.length>1)p.pags=pags;
+    let r=saldo(p);
+    for(const s of sobra){const v=Math.min(r,s[1]);if(v){addRec(p,v,s[0],quem);s[1]-=v;r-=v}}
+    quitar(p);
   }
   gravar('imp-historico',hist);dlg.close();atualizar();
 }
@@ -822,6 +848,7 @@ function mudar(id,st){
   hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id),antes=p.status;
   if(!aberto(p)){dlg.close();return atualizar()}
   p.status=st;
+  if(st!='pronto')delete p.servidoEm;
   if(st=='fritando'&&antes=='preparo')p.fritouEm=horaAgora();
   if(st=='preparo')delete p.fritouEm;
   if(st=='pronto'&&antes!='saiu')p.prontoEm=horaAgora();
@@ -830,16 +857,76 @@ function mudar(id,st){
   gravar('imp-historico',hist);dlg.close();atualizar();
   if(st=='pronto'&&(antes=='preparo'||antes=='fritando')){sino();notificar(p)}
 }
-function receber(id){
-  const p=hist.find(x=>x.id==id);
-  abrir(`<h2>Receber ${R(p.total)}</h2><label>Recebido por:<select id="receb">${opcoes(atual)}</select></label><p id="falta" class="obs" hidden>Escolha quem recebeu.</p><p>Como o cliente pagou?${p.entrega?' Combinado: <b>'+esc(p.entrega.pag)+'</b>':''}</p><div class="acoes">${['Pix','Cartão','Dinheiro'].map(x=>`<button onclick="pago(${id},'${x}')">${x}</button>`).join('')}<button class="sec" onclick="dlg.close()">Voltar</button></div>`);
+// ---- Pagamentos (inteiro ou parcial). Cada recebimento é um campo próprio do pedido (rec_...),
+// assim dois aparelhos não apagam o recebimento um do outro.
+const chavesRec=p=>Object.keys(p).filter(k=>k.startsWith('rec_')).sort();
+function recebimentos(p){
+  const l=chavesRec(p).map(k=>({...p[k],k}));
+  if(l.length||p.status!='pago')return l;
+  // pedidos pagos antes desta mudança
+  return (p.pags?Object.entries(p.pags):[[p.pag,p.total]]).map(([m,v])=>({m,v,quem:p.recebedor,dia:p.pagoDia,hora:''}));
 }
-function pago(id,pag){
-  const quem=$('#receb').value;if(!quem){$('#falta').hidden=false;return}
-  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);
-  if(!aberto(p)){dlg.close();atualizar();return aviso('Esse pedido já foi recebido ou cancelado em outro aparelho.')}
+const recebido=p=>recebimentos(p).reduce((s,x)=>s+cent(x.v),0);
+const saldo=p=>p.status=='pago'?0:Math.max(0,cent(p.total)-recebido(p));
+const situacaoPag=p=>p.status=='pago'?'Pago':recebido(p)?'Parcialmente pago':'Pendente';
+const seloPag=p=>`<div class="selo-pag ${p.status=='pago'?'ok':recebido(p)?'meio':''}">${situacaoPag(p)}${p.status!='pago'&&recebido(p)?` · recebido ${R(recebido(p)/100)} · falta ${R(saldo(p)/100)}`:''}</div>`;
+const qPaga=(p,i)=>recebimentos(p).reduce((s,x)=>s+(x.itens?.[i]||0),0);
+function addRec(p,v,m,quem,itens,desc){ // v em centavos
+  const k='rec_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  p[k]={v:v/100,m,quem,dia:hoje(),hora:horaAgora()};
+  if(itens&&Object.keys(itens).length){p[k].itens=itens;p[k].desc=desc}
+}
+// só dá baixa no pedido quando o valor inteiro foi recebido
+function quitar(p){
+  if(recebido(p)<cent(p.total))return false;
+  const l=recebimentos(p),pags={};for(const x of l)pags[x.m]=(cent(pags[x.m]||0)+cent(x.v))/100;
+  const ms=Object.keys(pags),pag=ms.length<2?ms[0]||'Pix':ms.map(m=>`${m} ${R(pags[m])}`).join(' + '),quem=l.at(-1)?.quem||atual;
   p.txt=p.txt.replace(/\n(Pagamento|Recebido por):.*$/gm,'')+'\nPagamento: '+pag+'\nRecebido por: '+quem;
-  Object.assign(p,{pag,recebedor:quem,status:'pago',pagoDia:hoje()});gravar('imp-historico',hist);dlg.close();atualizar();
+  Object.assign(p,{pag,recebedor:quem,status:'pago',pagoDia:hoje()});if(ms.length>1)p.pags=pags;
+  return true;
+}
+let rec=null;
+function receber(id){
+  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);
+  if(!p||!aberto(p)){dlg.close();atualizar();return aviso('Esse pedido já foi recebido ou cancelado em outro aparelho.')}
+  rec={id,q:{},valor:null,quem:atual};telaReceber();
+}
+const somaSel=p=>Math.min(saldo(p),(p.itens||[]).reduce((s,i,k)=>s+cent(i.v)*(rec.q[k]||0),0));
+const lerValor=t=>{t=String(t).replace(/[^\d.,]/g,'');return cent(parseFloat(t.includes(',')?t.replace(/\./g,'').replace(',','.'):t)||0)};
+const dinheiro=c=>(c/100).toFixed(2).replace('.',',');
+function telaReceber(){
+  const p=achar(rec.id),falta=saldo(p),sel=somaSel(p),valor=rec.valor??dinheiro(sel||falta),l=recebimentos(p),topoDlg=dlg.scrollTop;
+  abrir(`<h2>💰 ${esc(quemE(p))} · #${p.n||''}</h2>${seloPag(p)}
+  <div class="linha"><span>Total do pedido</span><b>${R(p.total)}</b></div><div class="linha"><span>Já recebido</span><b>${R(recebido(p)/100)}</b></div><div class="linha"><b>Falta receber</b><span class="total">${R(falta/100)}</span></div>
+  ${falta?`<p>Para cobrar só alguns produtos, toque no <b>+</b>:</p>${(p.itens||[]).map((i,k)=>{const resta=i.q-qPaga(p,k),n=rec.q[k]||0;return `<div class="pitem${resta>0?'':' quitado'}"><span>${comTipo(i.sabores||i.nome)}<small>${R(i.v)} cada · ${resta>0?resta+' a pagar':'✅ pago'}</small></span>${resta>0?`<button type="button" class="sec" aria-label="Menos" onclick="selItem(${k},-1)">−</button><b>${n}</b><button type="button" class="sec" aria-label="Mais" onclick="selItem(${k},1)">+</button>`:''}</div>`}).join('')}
+  <label>Valor a receber agora (R$)<input id="vrec" inputmode="decimal" value="${valor}" oninput="rec.valor=this.value;rec.q={};document.querySelectorAll('.pitem b').forEach(b=>b.textContent=0)"></label>
+  <label>Recebido por:<select id="receb" onchange="rec.quem=this.value">${opcoes(rec.quem)}</select></label><p id="falta" class="obs" hidden></p>
+  <p>Como o cliente pagou?${p.entrega?' Combinado: <b>'+esc(p.entrega.pag)+'</b>':''}</p><div class="metodos">${METODOS.map(m=>`<button type="button" onclick="pago(${p.id},'${m}')">${m}</button>`).join('')}</div>`:`<button class="grande verde" onclick="darBaixa(${p.id})">✅ Dar baixa no pedido</button>`}
+  ${l.length?`<h2>Recebimentos</h2>${l.map(x=>`<div class="acb"><span><b>${R(x.v)}</b> · ${esc(x.m)}<br><small>${x.dia} ${x.hora} · ${esc(x.quem||'')}${x.desc?'<br>'+esc(x.desc):''}</small></span><button type="button" onclick="estornar(this,'${x.k}')">Desfazer</button></div>`).join('')}`:''}
+  <div class="linha" style="margin-top:10px"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button type="button" class="sec" onclick="comprovante(${p.id})">🧾 Comprovante</button></div>`);
+  dlg.scrollTop=topoDlg;
+}
+function selItem(k,d){const p=achar(rec.id),resta=p.itens[k].q-qPaga(p,k);rec.q[k]=Math.min(resta,Math.max(0,(rec.q[k]||0)+d));rec.valor=null;telaReceber()}
+const erroRec=t=>{const e=$('#falta');e.textContent=t;e.hidden=false;e.scrollIntoView({block:'nearest'})};
+function pago(id,m){
+  const quem=$('#receb').value,v=lerValor($('#vrec').value);
+  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);
+  if(!p||!aberto(p)){dlg.close();atualizar();return aviso('Esse pedido já foi recebido ou cancelado em outro aparelho.')}
+  if(!quem)return erroRec('Escolha quem recebeu.');
+  if(v<=0)return erroRec('Digite o valor recebido.');
+  if(v>saldo(p))return erroRec('O valor é maior que o que falta ('+R(saldo(p)/100)+'). Digite só o que fica no caixa, sem o troco.');
+  const itens=Object.fromEntries(Object.entries(rec.q).filter(x=>x[1]));
+  addRec(p,v,m,quem,itens,Object.entries(itens).map(([k,n])=>`${n}x ${p.itens[k].nome}`).join(', '));
+  const fim=quitar(p);gravar('imp-historico',hist);atualizar();
+  if(fim)return dlg.close();
+  rec={id,q:{},valor:null,quem};telaReceber();
+}
+function darBaixa(id){hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==id);if(p&&aberto(p)&&quitar(p))gravar('imp-historico',hist);dlg.close();atualizar()}
+function estornar(b,k){
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}
+  hist=ler('imp-historico',hist);const p=hist.find(x=>x.id==rec.id);
+  if(p&&aberto(p)){delete p[k];gravar('imp-historico',hist)}
+  rec.q={};rec.valor=null;atualizar();telaReceber();
 }
 addEventListener('storage',e=>{if(e.key=='imp-atual'){atual=ler('imp-atual','');mostrarAtendente()}atualizar()});
 f.taxa.value=cfg.taxa;mostrarAtendente();botaoSom();botaoLoja();catalogo();pedido();atualizar();
