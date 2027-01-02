@@ -410,11 +410,12 @@ function escolher(k){
 // Monte seu Pastel: tamanho, adicionais e recheio extra numa tela só.
 // O preço do pastel é o do primeiro sabor tradicional (inteiro ou metade).
 const baseMontar=()=>prods.find(p=>pastel(p)&&!soInteiro(p)&&!podeTirar(p));
+const GRATIS_MONTE=3; // no Monte seu Pastel, cobra a partir do 4º adicional
 function montarPastel(){
   const base=baseMontar();if(!base)return;
   const ch=(n,l)=>l.map(x=>`<label class="op${acabou(x)?' off':''}"><input type="checkbox" name="${n}" value="${esc(x)}" ${acabou(x)?'disabled':''}>${esc(x)}</label>`).join('');
   const tam=(v,ic,t,sub,on)=>`<label class="tam"><input type="radio" name="tam" value="${v}" ${on?'checked':''}><i>${ic}</i><span><b>${t}</b><small>${sub}</small></span></label>`;
-  const bloco=h=>`<p><b>Adicionais</b> (${EXT.gratis} grátis${h?' nesta metade':''}, depois ${R(EXT.extra)} cada)</p>${ch('ad'+h,EXT.salg)}<br>${ch('ad'+h,EXT.doce)}
+  const bloco=h=>`<p><b>Adicionais</b> (${GRATIS_MONTE} grátis${h?' nesta metade':''}, depois ${R(EXT.extra)} cada)</p>${ch('ad'+h,EXT.salg)}<br>${ch('ad'+h,EXT.doce)}
   <p><b>Recheio extra</b> (+${R(EXT.recheio)} cada)</p>${ch('re'+h,RECH)}`;
   abrir(`<form id="m"><h2>👨‍🍳 Monte seu Pastel</h2>
   <p><b>Tamanho</b></p><div class="tams">${tam('i','🟡','Pastel Inteiro',R(base.p),true)}${tam('h','🌗','Meio a Meio','2 metades diferentes, 1 pastel inteiro · '+R(meia(base)*2))}${tam('m','◐','Apenas 1 Metade','meio pastel avulso · '+R(meia(base)))}</div>
@@ -422,7 +423,7 @@ function montarPastel(){
   <label>Observação deste item<input name="o"></label><div class="incluso" id="mres" role="status"></div>
   <div class="linha"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button id="ok"></button></div></form>`);
   const m=$('#m'),marc=n=>[...m.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value);
-  const calc=()=>{const t=m.tam.value,partes=(t=='h'?['1','2']:['']).map(h=>{const ad=marc('ad'+h),re=marc('re'+h);return{ad,re,tem:ad.length+re.length>0,pagos:Math.max(0,ad.length-EXT.gratis)}});
+  const calc=()=>{const t=m.tam.value,partes=(t=='h'?['1','2']:['']).map(h=>{const ad=marc('ad'+h),re=marc('re'+h);return{ad,re,tem:ad.length+re.length>0,pagos:Math.max(0,ad.length-GRATIS_MONTE)}});
     return{t,partes,falta:partes.findIndex(y=>!y.tem),v:partes.reduce((s,y)=>s+(t=='i'?base.p:meia(base))+y.pagos*EXT.extra+y.re.length*EXT.recheio,0)}};
   const up=()=>{const x=calc(),h=x.t=='h';$('#unico').hidden=h;$('#duplo').hidden=!h;
     $('#mres').innerHTML=x.partes.map((y,k)=>`<b>${h?k+1+'ª Metade':x.t=='m'?'Só 1 metade':'Pastel inteiro'}${y.tem?'':': escolha os ingredientes'}</b>${y.ad.length?'Adicionais: '+esc(y.ad.join(', '))+(y.pagos?` · ${y.pagos} pago${y.pagos>1?'s':''}`:' · grátis')+'<br>':''}${y.re.length?'Recheio extra: '+esc(y.re.join(', ')):''}`).join('');
