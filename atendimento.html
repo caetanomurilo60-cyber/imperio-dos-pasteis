@@ -203,6 +203,7 @@ nav button.on{background:#f5b70024;border-color:#f5b70059}
 .ops button{padding:8px 2px;min-height:48px;font-size:.9rem;background:var(--fundo);color:var(--texto);border:1px solid var(--borda2);border-radius:10px}.ops button[aria-pressed=true]{background:var(--ouro);color:#000;border-color:var(--ouro)}
 @media(min-width:800px){.pan{grid-template-columns:130px 1fr 1fr;align-items:center;gap:18px}}
 .prod.monte{border:2px solid var(--ouro);background:linear-gradient(145deg,#f5b70029,var(--card))}
+.sucos{border:2px solid #fb923c;background:#fb923c1f;border-radius:10px;padding:10px 12px;margin:10px 0}.sucos>b{color:#fdba74}.sucos .coz:last-child{border-bottom:0;padding-bottom:0}
 /* conta da mesa, acabou e impressão */
 .prod.acabou{opacity:.55}.prod.acabou::after{content:'Acabou';width:auto;padding:0 8px;background:#7f1d1d;color:#fff;font-size:.72rem}.prod.acabou span{padding-right:66px}
 .op.off{opacity:.45;text-decoration:line-through}
@@ -640,6 +641,8 @@ const aberto=p=>!p.cancelado&&['preparo','fritando','pronto','saiu'].includes(p.
 const etiqueta=st=>`<span class="tag tag-${st}">${ETAPA[st]}</span>`;
 const quemE=p=>p.tipo=='Mesa'?'Mesa '+p.mesa:p.tipo+' - '+p.cliente;
 const pasteis=p=>(p.itens||[]).filter(i=>!prods.some(x=>x.c=='Bebidas'&&x.n==i.nome));
+// sucos também aparecem para o fritador (as outras bebidas não)
+const sucos=p=>(p.itens||[]).filter(i=>/suco/i.test(i.nome)&&!pasteis(p).includes(i));
 const selo=p=>p.tipo=='Entrega'?`<div class="levar delivery">🛵 ENTREGA - ${esc(p.cliente)}</div>`:p.consumo=='Para Levar'?'<div class="levar">🛍️ PARA LEVAR</div>':'';
 // separa o tamanho do nome para virar etiqueta
 const tamanho=n=>/^Meio a Meio/.test(n)?[n.replace(/^Meio a Meio:? ?/,''),'meio','Meio a meio']:/\(só 1 metade\)$/.test(n)?[n.replace(/ \(só 1 metade\)$/,''),'metade','Metade']:/\(inteiro\)$/.test(n)?[n.replace(/ \(inteiro\)$/,''),'inteiro','Inteiro']:[n,'',''];
@@ -674,7 +677,7 @@ function entregaCard(p){
   ${zap.length>=10?`<a class="zap" target="_blank" rel="noopener" href="https://wa.me/${zap.length>11?zap:'55'+zap}">💬 WhatsApp do cliente</a>`:''}<button class="sec" onclick="resumo(${p.id})">Copiar pedido</button></div></div>`;
 }
 function fritador(p,k){
-  return `<div class="ticket ocupada${k?'':' primeiro'}">${fila(p,k)}${topo(p,` · 🍳 fritando desde ${p.fritouEm||'—'}`)}${selo(p)}${itensHtml(pasteis(p))}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}${passo(p)}<button class="sec" onclick="mudar(${p.id},'preparo')">↩️ Voltar à Cozinha</button></div>`;
+  return `<div class="ticket ocupada${k?'':' primeiro'}">${fila(p,k)}${topo(p,` · 🍳 fritando desde ${p.fritouEm||'—'}`)}${selo(p)}${itensHtml(pasteis(p))}${sucos(p).length?`<div class="sucos"><b>🍊 Suco deste pedido</b>${itensHtml(sucos(p))}</div>`:''}${p.obs?`<div class="obs">⚠️ ${esc(p.obs)}</div>`:''}${passo(p)}<button class="sec" onclick="mudar(${p.id},'preparo')">↩️ Voltar à Cozinha</button></div>`;
 }
 // pedido pronto no balcão: o atendente leva até a mesa (o pagamento continua no Caixa)
 function cartaoServir(p){
