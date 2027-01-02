@@ -405,24 +405,31 @@ function montarPastel(){
   const bases=basesMontar();
   const ch=(n,l)=>l.map(x=>`<label class="op${acabou(x)?' off':''}"><input type="checkbox" name="${n}" value="${esc(x)}" ${acabou(x)?'disabled':''}>${esc(x)}</label>`).join('');
   const tam=(v,ic,t,sub,on)=>`<label class="tam"><input type="radio" name="tam" value="${v}" ${on?'checked':''}><i>${ic}</i><span><b>${t}</b><small>${sub}</small></span></label>`;
+  const bloco=h=>`<p><b>Recheio principal</b></p>${bases.map((p,k)=>`<label class="op prep${acabou(p.n)?' off':''}"><input type="radio" name="base${h}" value="${k}" ${acabou(p.n)?'disabled':''}>${esc(p.n)}&nbsp;<small data-b="${k}"></small></label>`).join('')}
+  <p><b>Adicionais</b> (${EXT.gratis} grátis${h?' nesta metade':''}, depois ${R(EXT.extra)} cada)</p>${ch('ad'+h,EXT.salg)}<br>${ch('ad'+h,EXT.doce)}
+  <p><b>Recheio extra</b> (+${R(EXT.recheio)} cada)</p>${ch('re'+h,RECH)}`;
   abrir(`<form id="m"><h2>👨‍🍳 Monte seu Pastel</h2>
-  <p><b>1. Tamanho</b></p><div class="tams">${tam('i','🟡','Pastel Inteiro','pastel completo',true)}${tam('m','◐','Apenas 1 Metade','meio pastel avulso')}</div>
-  <p><b>2. Recheio principal</b></p>${bases.map((p,k)=>`<label class="op prep${acabou(p.n)?' off':''}"><input type="radio" name="base" value="${k}" required ${acabou(p.n)?'disabled':''}>${esc(p.n)}&nbsp;<small data-b="${k}"></small></label>`).join('')}
-  <p><b>3. Adicionais</b> (${EXT.gratis} grátis, depois ${R(EXT.extra)} cada)</p>${ch('ad',EXT.salg)}<br>${ch('ad',EXT.doce)}
-  <p><b>4. Recheio extra</b> (+${R(EXT.recheio)} cada)</p>${ch('re',RECH)}
+  <p><b>Tamanho</b></p><div class="tams">${tam('i','🟡','Pastel Inteiro','1 recheio principal',true)}${tam('h','🌗','Meio a Meio','2 metades diferentes, 1 pastel inteiro')}${tam('m','◐','Apenas 1 Metade','meio pastel avulso')}</div>
+  <div id="unico">${bloco('')}</div><div id="duplo" hidden>${[1,2].map(h=>`<fieldset><legend id="t${h}"></legend>${bloco(h)}</fieldset>`).join('')}</div>
   <label>Observação deste item<input name="o"></label><div class="incluso" id="mres" role="status"></div>
   <div class="linha"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button id="ok"></button></div></form>`);
   const m=$('#m'),marc=n=>[...m.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value);
-  const calc=()=>{const metade=m.tam.value=='m',b=marc('base')[0],p=b==null?null:bases[b],ad=marc('ad'),re=marc('re'),pagos=Math.max(0,ad.length-EXT.gratis);
-    return{metade,p,ad,re,pagos,v:p?(metade?meia(p):p.p)+pagos*EXT.extra+re.length*EXT.recheio:null}};
-  const up=()=>{const x=calc();
-    m.querySelectorAll('[data-b]').forEach(e=>{const p=bases[e.dataset.b];e.textContent=R(x.metade?meia(p):p.p)});
-    $('#mres').innerHTML=x.p?`<b>${esc(x.p.n)} (${x.metade?'só 1 metade':'inteiro'})</b>${x.ad.length?'Adicionais: '+esc(x.ad.join(', '))+(x.pagos?` · ${x.pagos} pago${x.pagos>1?'s':''}`:' · grátis')+'<br>':''}${x.re.length?'Recheio extra: '+esc(x.re.join(', ')):''}`:'Escolha o recheio principal.';
-    $('#ok').textContent=x.p?'Adicionar · '+R(x.v):'Escolha o recheio'};
+  const calc=()=>{const t=m.tam.value,partes=(t=='h'?['1','2']:['']).map(h=>{const b=marc('base'+h)[0],ad=marc('ad'+h);return{p:b==null?null:bases[b],ad,re:marc('re'+h),pagos:Math.max(0,ad.length-EXT.gratis)}});
+    return{t,partes,v:partes.every(x=>x.p)?partes.reduce((s,x)=>s+(t=='i'?x.p.p:meia(x.p))+x.pagos*EXT.extra+x.re.length*EXT.recheio,0):null}};
+  const up=()=>{const x=calc(),h=x.t=='h';$('#unico').hidden=h;$('#duplo').hidden=!h;
+    m.querySelectorAll('[data-b]').forEach(e=>{const p=bases[e.dataset.b];e.textContent=R(x.t=='i'?p.p:meia(p))});
+    if(h)x.partes.forEach((y,k)=>$('#t'+(k+1)).textContent=`${k+1}ª Metade: ${y.p?y.p.n:'escolha o recheio'}`);
+    $('#mres').innerHTML=x.partes.map((y,k)=>`<b>${h?k+1+'ª Metade: ':''}${y.p?esc(y.p.n)+(h?'':x.t=='m'?' (só 1 metade)':' (inteiro)'):'escolha o recheio principal'}</b>${y.ad.length?'Adicionais: '+esc(y.ad.join(', '))+(y.pagos?` · ${y.pagos} pago${y.pagos>1?'s':''}`:' · grátis')+'<br>':''}${y.re.length?'Recheio extra: '+esc(y.re.join(', ')):''}`).join('');
+    $('#ok').textContent=x.v!=null?'Adicionar · '+R(x.v):h?`Escolha a ${x.partes[0].p?2:1}ª metade`:'Escolha o recheio'};
   up();m.onchange=up;
-  m.onsubmit=e=>{e.preventDefault();const x=calc();if(!x.p)return;const det=[],o=m.o.value.trim();
-    if(x.ad.length)det.push('Adicionais: '+x.ad.join(', '));if(x.re.length)det.push('Recheio extra: '+x.re.join(', '));if(o)det.push('Obs.: '+o);
-    add(`${x.p.n} ${x.metade?'(só 1 metade)':'(inteiro)'}`,det,x.v);dlg.close()};
+  m.onsubmit=e=>{e.preventDefault();const x=calc(),o=m.o.value.trim(),det=[];
+    // faltou recheio: leva até a parte que falta
+    if(x.v==null){const k=x.partes.findIndex(y=>!y.p);(x.t=='h'?$('#t'+(k+1)):$('#unico')).scrollIntoView({block:'start',behavior:'smooth'});return}
+    const[a,b]=x.partes;
+    if(b)x.partes.forEach((y,k)=>det.push(`* ${k+1}ª Metade: ${[y.p.n,...y.ad,...y.re.map(r=>'Extra de '+r)].join(' + ')}`));
+    else{if(a.ad.length)det.push('Adicionais: '+a.ad.join(', '));if(a.re.length)det.push('Recheio extra: '+a.re.join(', '))}
+    if(o)det.push('Obs.: '+o);
+    add(b?'Meio a Meio:':`${a.p.n} ${x.t=='m'?'(só 1 metade)':'(inteiro)'}`,det,x.v,b?`Meio a Meio: ${a.p.n} + ${b.p.n}`:null);dlg.close()};
 }
 const sub=()=>cart.reduce((s,i)=>s+i.v*i.q,0);
 const taxa=()=>f.tipo.value=='Entrega'?+f.taxa.value||0:0;
