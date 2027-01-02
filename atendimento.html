@@ -366,8 +366,16 @@ function suco(p){
   m.onsubmit=e=>{e.preventDefault();const l=[...m.querySelectorAll('[name=prep]:checked')].map(x=>x.value.toUpperCase()),o=m.o.value.trim();
     add(p.n,[...(l.length?['⚠️ '+l.join(' · ')]:[]),...(o?['Obs.: '+o]:[])],p.p);dlg.close()};
 }
+// Coca normal ou sem açúcar. Se existe a Zero do mesmo tamanho no cardápio, lança ela (com o preço dela);
+// se não existe (lata, KS), vai a mesma Coca com o aviso SEM AÇÚCAR.
+function coca(p){
+  const nz=p.n.replace(/^coca[- ]?cola/i,'Coca-Cola Zero').toLowerCase(),z=prods.find(x=>x!==p&&x.n.toLowerCase()==nz),fora=z&&acabou(z.n);
+  abrir(`<h2>${esc(p.n)}</h2><p><b>Qual Coca o cliente quer?</b></p><div class="tams"><button type="button" class="grande sec" id="cNormal">🥤 Normal · ${R(p.p)}</button><button type="button" class="grande" id="cZero" ${fora?'disabled':''}>⚫ Sem açúcar (Zero) · ${fora?'acabou':R(z?z.p:p.p)}</button></div><button type="button" class="sec" onclick="dlg.close()">Voltar</button>`);
+  $('#cNormal').onclick=()=>{add(p.n,[],p.p);dlg.close()};
+  $('#cZero').onclick=()=>{z?add(z.n,[],z.p):add(p.n,['⚠️ SEM AÇÚCAR (ZERO)'],p.p);dlg.close()};
+}
 function escolher(k){
-  const p=prods[k];if(acabou(p.n))return aviso(p.n+' acabou. Se já tem de novo, toque em "Acabou" e desmarque.');if(!pastel(p))return /suco/i.test(p.n)?suco(p):add(p.n,[],p.p);
+  const p=prods[k];if(acabou(p.n))return aviso(p.n+' acabou. Se já tem de novo, toque em "Acabou" e desmarque.');if(!pastel(p))return /suco/i.test(p.n)?suco(p):/^coca/i.test(p.n)&&!/zero|sem a[çc][uú]car/i.test(p.n)?coca(p):add(p.n,[],p.p);
   const ch=(n,l)=>l.map(x=>`<label class="op${acabou(x)?' off':''}"><input type="checkbox" name="${n}" value="${esc(x)}" ${acabou(x)?'disabled':''}>${esc(x)}</label>`).join('');
   const lista=sel=>prods.filter(x=>pastel(x)&&!soInteiro(x)&&!acabou(x.n)).map(x=>`<option value="${prods.indexOf(x)}" ${x===sel?'selected':''}>${esc(x.n)} · metade ${R(meia(x))}</option>`).join('');
   const opcao=(v,ic,tit,sub,on)=>`<label class="tam"><input type="radio" name="tam" value="${v}" ${on?'checked':''}><i>${ic}</i><span><b>${tit}</b><small>${sub}</small></span></label>`;
