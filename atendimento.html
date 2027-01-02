@@ -202,6 +202,7 @@ nav button.on{background:#f5b70024;border-color:#f5b70059}
 .ops{display:grid;gap:6px;grid-template-columns:repeat(5,minmax(0,1fr))}.ops4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ops button{padding:8px 2px;min-height:48px;font-size:.9rem;background:var(--fundo);color:var(--texto);border:1px solid var(--borda2);border-radius:10px}.ops button[aria-pressed=true]{background:var(--ouro);color:#000;border-color:var(--ouro)}
 @media(min-width:800px){.pan{grid-template-columns:130px 1fr 1fr;align-items:center;gap:18px}}
+.prod.monte{border:2px solid var(--ouro);background:linear-gradient(145deg,#f5b70029,var(--card))}
 /* conta da mesa, acabou e impressão */
 .prod.acabou{opacity:.55}.prod.acabou::after{content:'Acabou';width:auto;padding:0 8px;background:#7f1d1d;color:#fff;font-size:.72rem}.prod.acabou span{padding-right:66px}
 .op.off{opacity:.45;text-decoration:line-through}
@@ -345,7 +346,8 @@ function catalogo(){prods.sort((x,y)=>ordemBebida(x)-ordemBebida(y));
   $('#abas').innerHTML=cats.map((c,i)=>`<button class="${c==aba?'':'sec'}" data-i="${i}">${esc(c)}</button>`).join('');
   $('#abas').onclick=e=>{const i=e.target.dataset.i;if(i!=null){aba=cats[i];catalogo()}};
   const limpa=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=limpa($('#busca').value);
-  $('#grade').innerHTML=prods.map((p,k)=>(q?limpa(p.n).includes(q):aba=='Todos'||p.c==aba)?`<button class="prod${acabou(p.n)?' acabou':''}" onclick="escolher(${k})">${p.foto?`<img src="${p.foto}" alt="">`:`<div class="img">${p.c=='Bebidas'?'🥤':'🥟'}</div>`}<span>${esc(p.n)}</span><b>${pastel(p)&&!soInteiro(p)?R(meia(p))+' / ':''}${R(p.p)}</b></button>`:'').join('')||'<p>Nenhum produto encontrado.</p>';
+  const bases=basesMontar(),monte=bases.length&&(q?'monte seu pastel montar'.includes(q):aba=='Todos')?`<button class="prod monte" onclick="montarPastel()"><span>👨‍🍳 Monte seu Pastel</span><b>a partir de ${R(Math.min(...bases.map(meia)))}</b></button>`:'';
+  $('#grade').innerHTML=monte+prods.map((p,k)=>(q?limpa(p.n).includes(q):aba=='Todos'||p.c==aba)?`<button class="prod${acabou(p.n)?' acabou':''}" onclick="escolher(${k})">${p.foto?`<img src="${p.foto}" alt="">`:`<div class="img">${p.c=='Bebidas'?'🥤':'🥟'}</div>`}<span>${esc(p.n)}</span><b>${pastel(p)&&!soInteiro(p)?R(meia(p))+' / ':''}${R(p.p)}</b></button>`:'').join('')||(monte?'':'<p>Nenhum produto encontrado.</p>');
 }
 // ingredientes base, tirados da descrição do sabor
 const ingredientes=p=>(p.d||'').replace(/^\d+ massas?\. /,'').replace(/\.$/,'').split(/, | e /).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1));
@@ -395,6 +397,32 @@ function escolher(k){
     if(o)det.push('Obs.: '+o);
     const nome=x.tam=='h'?'Meio a Meio:':`${p.n} ${x.tam=='m'?'(só 1 metade)':'(inteiro)'}`;
     add(nome,det,x.v,x.tam=='h'?`Meio a Meio: ${x.p1.n} + ${x.p2.n}`:null);dlg.close()};
+}
+// Monte seu Pastel: escolhe tamanho, recheio principal, adicionais e carne extra numa tela só.
+// Entra no pedido com o mesmo nome do sabor, para cozinha, fritador e relatórios somarem igual.
+const basesMontar=()=>prods.filter(p=>pastel(p)&&!soInteiro(p)&&!podeTirar(p));
+function montarPastel(){
+  const bases=basesMontar();
+  const ch=(n,l)=>l.map(x=>`<label class="op${acabou(x)?' off':''}"><input type="checkbox" name="${n}" value="${esc(x)}" ${acabou(x)?'disabled':''}>${esc(x)}</label>`).join('');
+  const tam=(v,ic,t,sub,on)=>`<label class="tam"><input type="radio" name="tam" value="${v}" ${on?'checked':''}><i>${ic}</i><span><b>${t}</b><small>${sub}</small></span></label>`;
+  abrir(`<form id="m"><h2>👨‍🍳 Monte seu Pastel</h2>
+  <p><b>1. Tamanho</b></p><div class="tams">${tam('i','🟡','Pastel Inteiro','pastel completo',true)}${tam('m','◐','Apenas 1 Metade','meio pastel avulso')}</div>
+  <p><b>2. Recheio principal</b></p>${bases.map((p,k)=>`<label class="op prep${acabou(p.n)?' off':''}"><input type="radio" name="base" value="${k}" required ${acabou(p.n)?'disabled':''}>${esc(p.n)}&nbsp;<small data-b="${k}"></small></label>`).join('')}
+  <p><b>3. Adicionais</b> (${EXT.gratis} grátis, depois ${R(EXT.extra)} cada)</p>${ch('ad',EXT.salg)}<br>${ch('ad',EXT.doce)}
+  <p><b>4. Recheio extra</b> (+${R(EXT.recheio)} cada)</p>${ch('re',RECH)}
+  <label>Observação deste item<input name="o"></label><div class="incluso" id="mres" role="status"></div>
+  <div class="linha"><button type="button" class="sec" onclick="dlg.close()">Voltar</button><button id="ok"></button></div></form>`);
+  const m=$('#m'),marc=n=>[...m.querySelectorAll(`[name=${n}]:checked`)].map(e=>e.value);
+  const calc=()=>{const metade=m.tam.value=='m',b=marc('base')[0],p=b==null?null:bases[b],ad=marc('ad'),re=marc('re'),pagos=Math.max(0,ad.length-EXT.gratis);
+    return{metade,p,ad,re,pagos,v:p?(metade?meia(p):p.p)+pagos*EXT.extra+re.length*EXT.recheio:null}};
+  const up=()=>{const x=calc();
+    m.querySelectorAll('[data-b]').forEach(e=>{const p=bases[e.dataset.b];e.textContent=R(x.metade?meia(p):p.p)});
+    $('#mres').innerHTML=x.p?`<b>${esc(x.p.n)} (${x.metade?'só 1 metade':'inteiro'})</b>${x.ad.length?'Adicionais: '+esc(x.ad.join(', '))+(x.pagos?` · ${x.pagos} pago${x.pagos>1?'s':''}`:' · grátis')+'<br>':''}${x.re.length?'Recheio extra: '+esc(x.re.join(', ')):''}`:'Escolha o recheio principal.';
+    $('#ok').textContent=x.p?'Adicionar · '+R(x.v):'Escolha o recheio'};
+  up();m.onchange=up;
+  m.onsubmit=e=>{e.preventDefault();const x=calc();if(!x.p)return;const det=[],o=m.o.value.trim();
+    if(x.ad.length)det.push('Adicionais: '+x.ad.join(', '));if(x.re.length)det.push('Recheio extra: '+x.re.join(', '));if(o)det.push('Obs.: '+o);
+    add(`${x.p.n} ${x.metade?'(só 1 metade)':'(inteiro)'}`,det,x.v);dlg.close()};
 }
 const sub=()=>cart.reduce((s,i)=>s+i.v*i.q,0);
 const taxa=()=>f.tipo.value=='Entrega'?+f.taxa.value||0:0;
